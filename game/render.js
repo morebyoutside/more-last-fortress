@@ -25,9 +25,13 @@ export const loaded = Promise.all(
 export function quality(q) {
   low = q;
 }
-export function reset() {
+export const isZoomed = () => zoom > 1.001;
+export function resetView() {
   zoom = 1;
   ox = oy = 0;
+}
+export function reset() {
+  resetView();
   fxs = [];
 }
 export function pan(x, y, z = 1) {
@@ -41,6 +45,40 @@ export function pan(x, y, z = 1) {
     -250 * (zoom - 1),
     Math.min(250 * (zoom - 1), oy + (y * 500) / b.height),
   );
+}
+export function padPosition(s, i, b = canvas.getBoundingClientRect()) {
+  const [x, y] = maps[s.map].pads[i];
+  return {
+    x: ((500 + ox + (x - 500) * zoom) * b.width) / 1000,
+    y: ((250 + oy + (y - 250) * zoom) * b.height) / 500,
+  };
+}
+export function hitPad(s, e) {
+  const b = canvas.getBoundingClientRect(),
+    px = e.clientX - b.left,
+    py = e.clientY - b.top;
+  let best = Infinity,
+    index;
+  // Extend the hit area up the body of a built tower. Use the nearest base on overlaps.
+  const sx = (b.width * zoom) / 1000,
+    sy = (b.height * zoom) / 500;
+  maps[s.map].pads.forEach((_, i) => {
+    const { x, y } = padPosition(s, i, b),
+      t = s.slots[i];
+    const height = t ? (35 + t.lv * 7) * sy : 0;
+    const dx = px - x,
+      dy = py - y;
+    const dist = Math.hypot(
+      dx / Math.max(28, 42 * sx),
+      (dy < 0 ? Math.min(0, dy + height) : dy) / Math.max(26, 35 * sy),
+    );
+    const score = dist + Math.abs(dy) * 0.001;
+    if (dist <= 1 && score < best) {
+      best = score;
+      index = i;
+    }
+  });
+  return index;
 }
 export function point(e) {
   let b = canvas.getBoundingClientRect();
@@ -293,6 +331,10 @@ export function draw(s, now, selected, aim, info) {
   s.slots.forEach((t, i) => {
     let [x, y] = maps[s.map].pads[i];
     if (!t) {
+      if (i === selected) {
+        oval(x, y, 38, 26, "#ffd46366", "#fff9c6", 4);
+        oval(x, y, 42 + pulse * 2, 30 + pulse * 2, null, "#ffc85a", 2);
+      }
       let col = i === selected ? "#fff792" : "#fffadd";
       for (let w of [9, 5]) {
         line(

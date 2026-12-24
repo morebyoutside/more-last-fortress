@@ -657,3 +657,290 @@ hr {
     min-width: 40px;
   }
 }
+
+/* Keep controls inside the visible area when mobile browser bars change height. */
+body {
+  position: fixed;
+  inset: 0;
+  height: 100%;
+  height: 100dvh;
+}
+main {
+  container-type: size;
+}
+.full {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  min-height: 44px;
+  color: #ffe8ab;
+}
+#hud .full span {
+  display: none;
+}
+#hud .hudline:not(.bottom) button {
+  width: clamp(44px, 7vmin, 66px);
+  height: clamp(44px, 7vmin, 66px);
+  padding: 0;
+}
+#hud .hudline {
+  left: max(10px, 1.6%);
+  right: max(10px, 1.6%);
+}
+#hud .hudline.bottom {
+  bottom: max(8px, 2%);
+}
+#hud #go {
+  min-width: clamp(108px, 15vw, 200px);
+  min-height: 46px;
+}
+#hud .skill {
+  min-width: 58px;
+  min-height: 50px;
+}
+#hud .hudline:not(.bottom) .tab {
+  gap: 5px;
+}
+#intel:active:enabled {
+  transform: translate(-50%, 2px);
+}
+#layer.side {
+  padding: clamp(4px, 1.7cqh, 14px);
+  pointer-events: none;
+}
+#layer.side .panel {
+  pointer-events: auto;
+  max-height: 100%;
+  width: min(49%, 530px);
+  padding: clamp(8px, 2cqh, 18px);
+  animation: none;
+}
+.side .panel h2 {
+  text-align: left;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: clamp(15px, 4cqh, 23px);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 38px 0 6px;
+  gap: 0.8em;
+}
+.side .panel h2 span {
+  font-size: 0.95em;
+  color: #ffe085;
+}
+.side .panel > .icon {
+  top: 5px;
+  right: 6px;
+  height: 43px;
+  width: 43px;
+  min-height: 43px;
+}
+.side .build-panel {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 1.3cqh, 10px);
+  overflow: auto;
+}
+.side .build-panel .grid {
+  margin: 0;
+  gap: clamp(4px, 1.4cqh, 10px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  flex: 0 0 auto;
+}
+.side .build-panel .card {
+  padding: 4px 0;
+  font-size: clamp(12px, 3.6cqh, 17px);
+  line-height: 1.25;
+  gap: 1px;
+  min-height: 44px;
+  border-color: #758ea3;
+}
+.side .card.active {
+  border-color: #ffda7e;
+  box-shadow:
+    0 0 0 1px #ffdf82,
+    inset 0 0 0 2px #af6629,
+    0 3px 6px #02122266;
+}
+.side .card span:last-child {
+  color: #ffdf80;
+}
+.side .card.active span:last-child {
+  color: #603510;
+}
+.side .card.poor:not(.active) .tile {
+  opacity: 0.65;
+}
+.side .card.poor:not(.active) span:last-child {
+  color: #ffaca2;
+}
+.side .build-panel .tile {
+  width: clamp(28px, 9cqh, 80px);
+}
+.spec {
+  font-size: clamp(12px, 3.5cqh, 17px);
+  color: #dceaf4;
+  line-height: 1.45;
+  overflow: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+.spec strong {
+  color: #fce3a6;
+}
+.spec small {
+  color: #ffb094;
+  display: block;
+  font-size: 1em;
+}
+.side [data-a="build"] {
+  width: 100%;
+  flex: none;
+  position: sticky;
+  bottom: 0;
+  min-height: 44px;
+  min-height: clamp(44px, 11cqh, 62px);
+  font-size: clamp(16px, 4cqh, 22px);
+  font-weight: 800;
+  padding: 4px;
+}
+.side [data-a="build"]:disabled {
+  color: #ffd6ad;
+  background: #533645;
+  opacity: 1;
+  text-shadow: none;
+  box-shadow: none;
+}
+.upgrade-panel .hot {
+  width: 100%;
+  padding: 0.4em;
+}
+.upgrade-panel .tips {
+  padding: 0.25em;
+  margin: 0.4em 0;
+}
+@container (height < 370px) {
+  .side .build-panel .card {
+    padding: 2px 0;
+    gap: 0;
+  }
+  .side .build-panel .tile {
+    width: 27px;
+  }
+  .side .build-panel .spec {
+    line-height: 1.3;
+  }
+  .side .upgrade-panel p {
+    line-height: 1.35;
+    margin: 0.2em 0;
+  }
+  .side .upgrade-panel .hot {
+    padding: 0.2em;
+  }
+  .side .upgrade-panel .tips {
+    margin: 0.22em 0;
+  }
+  .side .upgrade-panel small {
+    font-size: 12px;
+  }
+}
+@container (height < 305px) {
+  .side .build-panel .card {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: auto auto;
+    align-content: center;
+    column-gap: 1px;
+    min-height: 49px;
+  }
+  .side .build-panel .card .tile {
+    grid-row: 1/3;
+    width: clamp(17px, 3.8cqw, 32px);
+  }
+  .side .build-panel .card strong {
+    font-size: 11px;
+  }
+  .side .build-panel .card span:last-child {
+    font-size: 11px;
+  }
+  .side .panel > .icon {
+    height: 39px;
+    width: 39px;
+    min-height: 39px;
+    top: 3px;
+    right: 5px;
+  }
+  .side .panel h2 {
+    min-height: 30px;
+    font-size: 14px;
+  }
+  .side .build-panel .spec {
+    font-size: 12px;
+  }
+  .side .upgrade-panel .tips {
+    font-size: 12px;
+  }
+  .side .upgrade-panel p {
+    font-size: 13px;
+  }
+  .side .upgrade-panel .row {
+    flex-wrap: nowrap;
+    font-size: 12px;
+  }
+  #hud .hudline:not(.bottom) {
+    top: 4px;
+  }
+  #hud .hudline:not(.bottom) button {
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    min-width: 40px;
+  }
+  #intel {
+    min-height: 38px;
+    top: 4px;
+  }
+  #intel .tile {
+    width: 26px;
+  }
+}
+@container (width < 600px) {
+  #hud .hudline:not(.bottom) .tab {
+    gap: 3px;
+  }
+  #intel .tile {
+    display: none;
+  }
+  #intel {
+    font-size: 12px;
+    padding: 0 0.45em !important;
+  }
+  .side .panel h2 {
+    font-size: 14px;
+  }
+  #boss {
+    width: 24%;
+    padding: 0.2em;
+  }
+  .stats {
+    font-size: 12px;
+  }
+}
+@container (height < 230px) {
+  .side .build-panel .card {
+    min-height: 42px;
+  }
+  .side .build-panel .spec {
+    display: none;
+  }
+  .side .build-panel {
+    gap: 3px;
+  }
+}
+main:has(#layer.side:not([hidden])) #hud {
+  visibility: hidden;
+}

@@ -82,13 +82,71 @@ function ask(str, fn, cancel) {
     "narrow",
   );
 }
+function fullscreenElement() {
+  return document.fullscreenElement || document.webkitFullscreenElement;
+}
+function fullButton() {
+  const active = !!fullscreenElement(),
+    name = active ? "退出全屏" : "全屏";
+  return (
+    '<button class="full" data-a="fullscreen" title="' +
+    name +
+    '" aria-label="' +
+    name +
+    '" aria-pressed="' +
+    active +
+    '">' +
+    icon(active ? "shrink" : "expand") +
+    "<span>" +
+    name +
+    "</span></button>"
+  );
+}
+function syncFullscreen() {
+  for (const btn of document.querySelectorAll(".full"))
+    btn.outerHTML = fullButton();
+  clearGesture();
+}
+async function fullscreen() {
+  const root = document.documentElement;
+  const request = root.requestFullscreen || root.webkitRequestFullscreen;
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  try {
+    if (fullscreenElement()) await exit.call(document);
+    else if (request) await request.call(root);
+    else throw Error();
+    syncFullscreen();
+  } catch {
+    const standalone =
+      navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+    const ios =
+      /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    modal(
+      "fullscreen",
+      "全屏游玩",
+      "<p>" +
+        (standalone
+          ? "已在独立窗口运行。此设备不支持进一步隐藏系统栏。"
+          : ios
+            ? "当前窗口无法直接全屏。请在 Safari 中点「分享」→「添加到主屏幕」，再从主屏幕打开游戏。"
+            : "当前窗口未允许全屏。请在系统浏览器打开游戏，或通过浏览器菜单将游戏安装到主屏幕。") +
+        "</p>" +
+        hot("back", "返回游戏"),
+      close,
+      "narrow",
+    );
+  }
+}
+document.addEventListener("fullscreenchange", syncFullscreen);
+document.addEventListener("webkitfullscreenchange", syncFullscreen);
 function menu() {
   s = null;
   canvas.hidden = hud.hidden = true;
   home.hidden = false;
   close();
   A.scene("menu");
-  home.innerHTML = `<div class="bar"><div class="brand">${icon("crest")}More Game Studio</div><div class="row">${B("mute", icon(p.mute ? "off" : "on"), "icon") + B("settings", icon("settings"), "icon")}</div></div>
+  home.innerHTML = `<div class="bar"><div class="brand">${icon("crest")}More Game Studio</div><div class="row">${fullButton() + B("mute", icon(p.mute ? "off" : "on"), "icon") + B("settings", icon("settings"), "icon")}</div></div>
  <div class="menu"><div class="logo"><h1>孤城</h1><div class="crest"><h2>最后防线</h2></div><small>LAST FORTRESS</small></div>
  <div class="actions">${hot("campaign", icon("swords") + "战役模式") + B("infinite", icon("loop") + "无尽模式")}</div>
  ${p.run ? B("continue", "▶  继续守城 · " + maps[p.run.map].name + "  第 " + Math.max(1, p.run.wave) + " 波") : ""}</div>
@@ -99,7 +157,7 @@ function menu() {
  ]
    .map(([k, t]) => B(k, icon(k) + t))
    .join("")}</div>
- ${B("offline", '<i></i><span class="offline">' + offlineText + "</span>　V1.0.0")}</div>`;
+ ${B("offline", '<i></i><span class="offline">' + offlineText + "</span>　V1.0.1")}</div>`;
   home.lastElementChild.id = "status";
   for (let j = 0; j < 14; j++)
     home.insertAdjacentHTML(
@@ -248,8 +306,8 @@ function help() {
   modal(
     "help",
     "守城指南",
-    `<p>点道路旁的 <b class="gold">＋</b> 建塔，推荐先在弯道布置雷电、冰霜与重炮。再点塔可升级、切换目标或出售。第三座起同类塔会减伤。</p>
- <p>点击「迎战」出兵。点英雄技能或陨星，再点地图施放。骑士与祭司直接保护城堡。双指缩放，放大后拖动地图。</p>
+    `<p>点道路旁的 <b class="gold">＋</b>，选塔后点金色「建造」，也可再点一次选中的塔。再点塔可升级、切换目标或出售。第三座起同类塔会减伤。</p>
+ <p>点击「迎战」出兵。点英雄技能或陨星，再点地图施放。骑士与祭司直接保护城堡。双指缩放，放大后拖动地图。点放大镜可放大或恢复全景。</p>
  <p>每两波三选一，每五波有首领。弓箭克飞行，魔法破重甲。冰雷定身、焰毒爆燃、光雷加速、重炮碎冰。</p>
  ${row(B("back", "跳过") + hot("back", "知道了"))}`,
     s ? close : settings,
@@ -263,7 +321,7 @@ function settings() {
     `${["music", "sfx"].map((k, i) => `<label>${i ? "音效" : "音乐"}<input type="range" data-vol="${k}" min="0" max="100" value="${Math.round(p[k] * 100)}"></label>`).join("")}
  ${row(B("mute", p.mute ? "开启声音" : "一键静音") + B("help", "新手教学") + B("offline", "离线安装"))}<hr>
  ${row(B("export", "导出存档") + B("import", "导入存档") + B("erase", "删除存档", "danger"))}
- <p>数据仅保存在此设备，请定期导出备份。<br>More Game Studio · V1.0.0</p>`,
+ <p>数据仅保存在此设备，请定期导出备份。<br>More Game Studio · V1.0.1</p>`,
     close,
     "narrow",
   );
@@ -272,7 +330,7 @@ function offline() {
   modal(
     "offline",
     "离线安装",
-    `<h3 class="offline">${$("#status span").textContent}</h3><p>${matchMedia("(display-mode: standalone)").matches || navigator.standalone ? "正在独立运行" : "当前在浏览器中运行"}</p>
+    `<h3 class="offline">${$("#status span").textContent}</h3><p>${matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || navigator.standalone ? "正在独立运行" : "当前在浏览器中运行"}</p>
  <p>iPhone 使用 Safari 分享 → 添加到主屏幕。Android 使用 Chrome 菜单 → 安装应用。桌面端可用浏览器的安装功能。</p><p>请从主屏幕联网启动，等待校验完成再断网。系统清理网站数据后可能需要重新下载，请先导出存档。</p>${hot("retry", "重新校验 / 重试")}`,
     close,
     "narrow",
@@ -317,9 +375,24 @@ document.oninput = (e) => {
   }
 };
 
+function zoomButton() {
+  const zoomed = V.isZoomed();
+  return (
+    '<button data-a="zoom" aria-label="' +
+    (zoomed ? "恢复全景" : "放大地图") +
+    '">' +
+    icon(zoomed ? "zoomOut" : "zoomIn") +
+    "</button>"
+  );
+}
+function updateZoom() {
+  const btn = $("[data-a=zoom]");
+  if (btn && btn.ariaLabel !== (V.isZoomed() ? "恢复全景" : "放大地图"))
+    btn.outerHTML = zoomButton();
+}
 function begin(resume = false) {
   acc = 0;
-  fingers.clear();
+  clearGesture();
   if (!resume) p.run = E.create(map, h, d, endless, p.tech, p.xp[h]);
   s = p.run;
   map = s.map;
@@ -332,7 +405,7 @@ function begin(resume = false) {
   speed = 1;
   V.reset();
   hud.innerHTML = `<div class="hudline"><div class="stats"><span id="hp" style="color:#ff9982"></span><span id="cash" class="gold"></span><span id="wave"></span></div>
- <div class="tab">${B("minus", "−") + B("plus", "＋") + B("speed", "1×") + B("pause", icon("pause"))}</div></div>
+ <div class="tab">${zoomButton() + B("speed", "1×") + fullButton() + '<button aria-label="暂停" data-a="pause">' + icon("pause") + "</button>"}</div></div>
  <button id="intel" data-a="intel"></button><div id="boss" hidden></div><div class="hudline bottom"><div class="tab">
  ${B("cast:0", tile(8 + h) + "<small></small>", "skill") + B("cast:1", icon("meteor") + "<small></small>", "skill")}</div>
  <button id="go" class="hot" data-a="start"></button></div>`;
@@ -402,12 +475,14 @@ function pause() {
     "narrow",
   );
 }
-function towerPanel(i, k = 0) {
+let pickedType = false;
+function towerPanel(i, k = 0, picked = false) {
+  pickedType = picked;
   selected = i;
   info = k;
   aim = null;
   let t = s.slots[i],
-    name = t ? towers[t.k].name + "　Lv." + t.lv : "建造防御塔",
+    name = t ? towers[t.k].name + "　Lv." + t.lv : "选择防御塔",
     html = "";
   function values(o) {
     let v = E.stat(s, o);
@@ -424,14 +499,16 @@ function towerPanel(i, k = 0) {
           B(
             "info:" + j,
             tile(j) + "<strong>" + o.name + "</strong>" + gold(E.cost(s, j)),
-            "card " + (k === j ? "active" : ""),
+            "card " +
+              (k === j ? "active" : "") +
+              (s.gold < E.cost(s, j) ? " poor" : ""),
           ),
         ),
         4,
       ) +
-      `<p>${values({ x, y, k, lv: 1, preview: true })}<br>${data.info}</p>
- ${hot("build", "建造" + data.name + "　" + gold(price), s.gold < price)}
- <small style="display:block" class="gold">${count >= 2 ? "注意 · " : ""}同类第 3 座起，全体同类每座 −24% 伤害，最多 −72%</small>`;
+      `<div class="spec"><strong>${data.info}</strong><div>${values({ x, y, k, lv: 1, preview: true })}</div>
+ ${count >= 2 ? "<small>同类塔伤害降至 " + Math.round(100 * Math.max(0.28, 1 - 0.24 * (count - 1))) + "%</small>" : ""}</div>
+ ${hot("build", s.gold < price ? "还差 " + (price - s.gold) + " 金币" : icon("hammer") + " 建造" + data.name + "　" + gold(price), s.gold < price)}`;
   } else {
     let def = towers[t.k],
       price = E.cost(s, t.k, t.lv);
@@ -454,8 +531,27 @@ function towerPanel(i, k = 0) {
     if (st.aura)
       html += "<small>　圣光增伤 " + Math.round(100 * st.aura) + "%</small>";
   }
-  modal("tower", name + "　" + gold(s.gold), html, close);
-  layer.className = "side" + (maps[s.map].pads[i][0] > 500 ? " left" : "");
+  modal(
+    "tower",
+    name + "　" + gold(s.gold),
+    html,
+    close,
+    t ? "upgrade-panel" : "build-panel",
+  );
+  const panel = layer.querySelector(".panel");
+  panel.querySelector("button[data-a=back]").ariaLabel = "关闭";
+  for (let card of panel.querySelectorAll(".card"))
+    card.setAttribute("aria-pressed", card.classList.contains("active"));
+  positionPanel();
+}
+function positionPanel() {
+  if (screen !== "tower") return;
+  const i = selected;
+  layer.className =
+    "side" +
+    (V.padPosition(s, i).x > canvas.getBoundingClientRect().width / 2
+      ? " left"
+      : "");
 }
 function choices() {
   modal(
@@ -659,16 +755,23 @@ function action(key) {
       );
       break;
     }
-    case "minus":
-    case "plus":
-      V.pan(0, 0, a === "plus" ? 1.2 : 1 / 1.2);
+    case "fullscreen":
+      fullscreen();
+      break;
+    case "zoom":
+      if (V.isZoomed()) V.resetView();
+      else V.pan(0, 0, 1.45);
+      updateZoom();
       break;
     case "info":
-      towerPanel(selected, i);
+      if (pickedType && info === i && s.gold >= E.cost(s, i)) action("build");
+      else towerPanel(selected, i, true);
       break;
     case "build":
     case "upgrade": {
+      if (screen !== "tower" || selected < 0) return;
       const u = s.slots[selected];
+      if ((a === "build") === !!u) return;
       if (E.buy(s, selected, u ? u.k : info, i || 0)) {
         let built = s.slots[selected];
         V.effect("build", built, built, "#ffdf71", 62);
@@ -735,55 +838,63 @@ function action(key) {
       break;
   }
 }
-let lastClick = -500;
 document.addEventListener("pointerdown", () => A.unlock(p), { passive: true });
-layer.onpointerdown = (e) => {
-  if (e.target === layer && screen === "tower") close();
-};
 document.onclick = (e) => {
-  let btn = e.target.closest("button");
-  if (!btn || btn.disabled || performance.now() - lastClick < 135) return;
-  lastClick = performance.now();
+  const btn = e.target.closest("button");
+  if (!btn || btn.disabled || !btn.isConnected) return;
   action(btn.dataset.a);
 };
 document.onkeydown = (e) => {
-  if (e.key === "Escape") {
+  if (e.key === "Escape" && !fullscreenElement()) {
     if (screen) back?.();
     else if (s) pause();
   }
 };
-let fingers = new Map(),
-  moved = false;
+const fingers = new Map();
+let dragging = false;
+function clearGesture() {
+  fingers.clear();
+  dragging = false;
+}
 const gap = () => {
-  let [a, b] = fingers.values();
+  const [a, b] = fingers.values();
   return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
 };
+// Track motion in screen pixels, independently of the game camera and pixel ratio.
 canvas.onpointerdown = (e) => {
-  canvas.setPointerCapture(e.pointerId);
+  if (e.button !== 0 || !s || (screen && screen !== "tower")) return;
+  if (!fingers.size) dragging = false;
   fingers.set(e.pointerId, e);
-  moved = fingers.size > 1;
+  if (fingers.size > 1) dragging = true;
+  if (canvas.hasPointerCapture?.(e.pointerId) === false)
+    canvas.setPointerCapture(e.pointerId);
 };
 canvas.onpointermove = (e) => {
-  let prev = fingers.get(e.pointerId);
+  const prev = fingers.get(e.pointerId);
   if (!prev) return;
   let dx = e.clientX - prev.clientX,
     dy = e.clientY - prev.clientY;
-  if (!moved && Math.hypot(dx, dy) < 6) return;
-  moved = true;
-  let old = fingers.size === 2 ? gap() : 0;
+  if (!dragging && Math.hypot(dx, dy) < (e.pointerType === "mouse" ? 6 : 15))
+    return;
+  dragging = true;
+  const old = fingers.size === 2 ? gap() : 0;
   fingers.set(e.pointerId, e);
-  if (old) V.pan(0, 0, gap() / old);
-  else V.pan(dx, dy);
+  if (screen) return;
+  if (old) {
+    V.pan(0, 0, gap() / old);
+    updateZoom();
+  } else V.pan(dx, dy);
 };
-canvas.onpointercancel = (e) => {
-  fingers.delete(e.pointerId);
-  moved = true;
+canvas.onlostpointercapture = canvas.onpointercancel = (e) => {
+  if (fingers.delete(e.pointerId)) dragging = true;
 };
 canvas.onpointerup = (e) => {
-  if (!fingers.delete(e.pointerId) || moved || !s || screen) return;
-  let a = V.point(e);
+  const start = fingers.get(e.pointerId);
+  if (!start) return;
+  fingers.delete(e.pointerId);
+  if (dragging || !s || (screen && screen !== "tower")) return;
   if (aim !== null) {
-    E.cast(s, aim, a, V.effect);
+    E.cast(s, aim, V.point(e), V.effect);
     aim = null;
     A.sound("boom");
     store();
@@ -791,18 +902,22 @@ canvas.onpointerup = (e) => {
     update();
     return;
   }
-  let i = maps[s.map].pads.findIndex(
-    ([x, y], j) => Math.hypot(a.x - x, a.y - y + (s.slots[j] ? 15 : 0)) < 40,
-  );
-  if (i !== -1) {
+  const i = V.hitPad(s, start) ?? V.hitPad(s, e);
+  if (i != null && selected !== i) {
     towerPanel(i);
     A.sound("tap");
-  }
+  } else if (screen === "tower") close();
 };
 canvas.onwheel = (e) => {
   e.preventDefault();
+  if (screen) return;
   V.pan(0, 0, e.deltaY > 0 ? 0.9 : 1.1);
+  updateZoom();
 };
+window.addEventListener("resize", () => {
+  clearGesture();
+  positionPanel();
+});
 let lastDraw = 0,
   prev = 0,
   acc = 0,
@@ -850,6 +965,7 @@ function frame(now) {
   V.draw(s, now, selected, aim, info);
 }
 function suspend() {
+  clearGesture();
   if (s && !screen) pause();
   if (s) store();
   A.background();

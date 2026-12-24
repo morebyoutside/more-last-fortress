@@ -1,39 +1,7 @@
 const { chromium } = require("playwright"),
-  http = require("http"),
   fs = require("fs"),
   assert = require("node:assert/strict");
-const sub = "/more-last-fortress/",
-  types = {
-    js: "text/javascript",
-    css: "text/css",
-    html: "text/html",
-    webmanifest: "application/manifest+json",
-    png: "image/png",
-    webp: "image/webp",
-    mp3: "audio/mpeg",
-  };
-let version = 0;
-const server = http.createServer((req, res) => {
-  const path = req.url.split("?")[0],
-    file = path.slice(sub.length) || "index.html";
-  if (
-    !path.startsWith(sub) ||
-    file.includes("..") ||
-    !fs.existsSync("dist/" + file)
-  ) {
-    res.writeHead(404);
-    res.end();
-    return;
-  }
-  res.setHeader("Content-Type", types[file.split(".").pop()]);
-  res.setHeader("Cache-Control", "no-store");
-  const data = fs.readFileSync("dist/" + file);
-  res.end(
-    file === "sw.js" && version
-      ? data.toString().replace(/version="[0-9a-f]+"/, 'version="testUpdate"')
-      : data,
-  );
-});
+const { server, sub, update } = require("./server.cjs");
 server.listen(0, "127.0.0.1", async () => {
   let browser;
   try {
@@ -140,13 +108,11 @@ server.listen(0, "127.0.0.1", async () => {
     await act("yes");
     await act("yes");
     await act("settings");
-    await p
-      .locator("input[type=file]")
-      .setInputFiles({
-        name: "save.json",
-        mimeType: "application/json",
-        buffer: fs.readFileSync(path),
-      });
+    await p.locator("input[type=file]").setInputFiles({
+      name: "save.json",
+      mimeType: "application/json",
+      buffer: fs.readFileSync(path),
+    });
     await act("yes");
     await p.evaluate(() =>
       localStorage.setItem("more-last-fortress:save", "corrupt"),
@@ -203,7 +169,7 @@ server.listen(0, "127.0.0.1", async () => {
     await act("back");
     console.log("Corrupt cache detected and repaired");
     await ctx.setOffline(false);
-    version = 1;
+    update();
     await p.evaluate(async () => {
       const r = await navigator.serviceWorker.ready;
       await r.update();
@@ -231,13 +197,11 @@ server.listen(0, "127.0.0.1", async () => {
     profile.run = run(0, 0, 0, -1, 0, 14).s;
     assert.equal(profile.run.phase, "build");
     await act("settings");
-    await p
-      .locator("input[type=file]")
-      .setInputFiles({
-        name: "wave14.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(encode(profile)),
-      });
+    await p.locator("input[type=file]").setInputFiles({
+      name: "wave14.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(encode(profile)),
+    });
     await act("yes");
     await act("continue");
     await act("speed");
