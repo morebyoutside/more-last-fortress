@@ -2,6 +2,8 @@
 
 More Game Studio · V1.0.0 · 简体中文 · 横屏塔防
 
+**[打开游戏](https://morebyoutside.github.io/more-last-fortress/)**　·　[部署记录](https://github.com/morebyoutside/more-last-fortress/actions/runs/51529278982)
+
 ![孤城](game/assets/cover.webp)
 
 黑雾吞没大陆，难民正沿着林间古道赶来。你要在三座前线城堡布防，用元素共鸣阻止暗影大军。游戏免费，无广告、无内购、无账号、无追踪。运行时不访问第三方服务。战果、资源与进度保存在本机。
@@ -46,7 +48,7 @@ node tests/portable.cjs
 
 ## 发布
 
-[公开源码](https://github.com/morebyoutside/more-last-fortress) 和 [V1.0.0 标签](https://github.com/morebyoutside/more-last-fortress/tree/V1.0.0) 已上传。发布进度见 [进度记录](DEVELOPMENT_STATUS.md)。首次在 Settings → Pages → Source 选择 GitHub Actions，随后手动执行 pages.yml。此后推送 main 会自动构建和发布。工作流运行逻辑测试和压力测试，发布 dist，不上传测试夹具或单文件版。无需域名、Vercel、数据库或付费服务。
+[公开源码](https://github.com/morebyoutside/more-last-fortress) 和 [V1.0.0 标签](https://github.com/morebyoutside/more-last-fortress/tree/V1.0.0) 已上传。发布进度见 [进度记录](DEVELOPMENT_STATUS.md)。Pages 已启用 GitHub Actions。推送 main 会自动构建和发布。运行 node tests/pages.cjs 可在独立 Chromium 会话中对正式站点进行匿名访问及离线回归。工作流运行逻辑测试和压力测试，发布 dist，不上传测试夹具或单文件版。无需域名、Vercel、数据库或付费服务。
 
 静态文件全部使用相对 URL，部署时保留目录结构和尾部斜线。游戏运行时不需要 Node 或 Python。项目内图片由图像生成工具为本作生成，音频来自 Sound，已转为本地 MP3。道路、光效、徽记与图标为本项目绘制或从生成的图集中裁切。字体来自操作系统。未引入商业游戏素材或在线资产。生成内容未做第三方权利的独立法律审查。
 

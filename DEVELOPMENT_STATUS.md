@@ -7,7 +7,7 @@
 |P0 战斗、存档与离线缓存|本地实现并通过逻辑和 Chromium 断网回归|
 |P1 地图、成长、塔、英雄与难度|十二个战役条件有通关记录|
 |P2 美术、音频与体验|已接入本地资源，真实手机性能、交互和听感待验收|
-|P3 测试与发布|本地套件通过，未上线，未验证真机|
+|P3 测试与发布|已在 GitHub Pages 上线并通过 Chromium 离线回归，真机待验收|
 
 ## 首次发布记录
 
@@ -15,10 +15,8 @@
 
 [首次工作流](https://github.com/morebyoutside/more-last-fortress/actions/runs/51528646481) 的逻辑测试、250 波压力测试、构建及 Pages 制品上传均通过。首次部署返回 404，GitHub 提示先启用 Pages。当前集成调用 Pages 创建接口返回 HTTP 403。
 
-## 后续检查
+## 发布成功
 
-1. 在[本仓库的 Pages 设置](https://github.com/morebyoutside/more-last-fortress/settings/pages)中将 Source 设为 GitHub Actions。只使用公开仓库免费托管。
-2. 运行 pages.yml，检查部署结果。使用匿名浏览器验证正式地址、32 项资源、离线重开和存档。
-3. 补充 iOS、Android 及桌面实机验证，结果记录在 TEST_REPORT.md。
+启用 Pages 后，[正式工作流](https://github.com/morebyoutside/more-last-fortress/actions/runs/51529278982) 完成构建、测试和部署。[游戏网址](https://morebyoutside.github.io/more-last-fortress/) 匿名访问返回 HTTP 200。部署提交 80dc2c8 与标签 V1.0.0 之间仅有文档变更。浏览器验证范围及待办见 TEST_REPORT.md。
 
-源代码和媒体均已纳入 Git。dist 与 Last-Fortress.html 是可重复生成的产物。浏览器测试用本机随机端口，不读取用户浏览器或真实存档。
+源代码和媒体均已纳入 Git。dist 与 Last-Fortress.html 是可重复生成的产物。测试均使用独立浏览器会话。
