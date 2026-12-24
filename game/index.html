@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,height=device-height,initial-scale=1,viewport-fit=cover,user-scalable=no,maximum-scale=1"
+    />
+    <meta name="theme-color" content="#102638" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>孤城：最后防线 · Last Fortress</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./assets/icon180.png" />
+    <link rel="icon" href="./assets/icon192.png" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="sky"></div>
+    <main>
+      <canvas hidden></canvas>
+      <section id="home"></section>
+      <div id="hud" hidden></div>
+      <div id="layer" hidden></div>
+      <div id="splash">
+        <img src="./assets/icon192.png" width="96" />
+        <h2>More Game Studio</h2>
+        <span class="offline">正在集结守军…</span>
+      </div>
+      <output hidden></output>
+    </main>
+    <div id="rotate">
+      <div>⟳</div>
+      请横转设备，展开防线
+    </div>
+    <input hidden type="file" accept=".json,application/json" />
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
