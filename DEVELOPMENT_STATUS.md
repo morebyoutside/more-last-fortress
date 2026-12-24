@@ -1,6 +1,6 @@
 # V1.0.0 开发交接
 
-项目目录 more-last-fortress，分支 main。目标账号 morebyoutside。仅允许新建公开仓库 more-last-fortress。没有改动其他 GitHub 或 Vercel 项目。
+项目目录 more-last-fortress，分支 main。目标账号 morebyoutside。[公开仓库](https://github.com/morebyoutside/more-last-fortress) 已建立。没有改动其他 GitHub 或 Vercel 项目。
 
 |阶段|状态|
 |---|---|
@@ -9,13 +9,16 @@
 |P2 美术、音频与体验|已接入本地资源，真实手机性能、交互和听感待验收|
 |P3 测试与发布|本地套件通过，未上线，未验证真机|
 
-## 发布阻塞与恢复
+## 首次发布记录
 
-GitHub 账号身份已核实。创建仓库的 GraphQL 请求与 REST POST /user/repos 都被当前集成拒绝，REST 返回 HTTP 403 Resource not accessible by integration。查询目标返回 404。当前没有可确认的公开仓库或 Pages 地址。工作流与版本标签仅在本地。个人云预览需云工作区和访问权限，不能作为匿名发行站点。
+远端 main 的首个发布提交为 91b530d，已核实 V1.0.0 指向该提交。匿名访问仓库首页返回 HTTP 200。
 
-1. 取得创建公开仓库的能力，或由账号所有者创建完全空白的目标仓库并只授权该仓库。需要代码、工作流写权限以及开启 Pages 的管理权限。不要在聊天或仓库中放入凭据。
-2. 核验 owner、仓库名、公开性和空仓状态。若已有非本项目提交，先停止并确认。仅设置该仓库的 origin，不强推。复跑 README 中的构建和测试。
-3. 将 main 与 V1.0.0 推送到核实的目标，启用 GitHub Actions 作为 Pages 来源并运行 pages.yml。检查构建及部署日志。若仓库需要启用付费功能则停止。
-4. 用全新匿名浏览器打开部署返回的地址，检查静态资源、Manifest、离线缓存、断网重开、存档和更新。补充 iOS、Android 及桌面实机验证，结果记录在 TEST_REPORT.md，确认后再对外宣称正式上线。
+[首次工作流](https://github.com/morebyoutside/more-last-fortress/actions/runs/51528646481) 的逻辑测试、250 波压力测试、构建及 Pages 制品上传均通过。首次部署返回 404，GitHub 提示先启用 Pages。当前集成调用 Pages 创建接口返回 HTTP 403。
 
-源代码和媒体均已纳入 Git。dist 与 Last-Fortress.html 是可重复生成的产物，单独打包。浏览器测试用本机随机端口，不读取用户浏览器或真实存档。
+## 后续检查
+
+1. 在[本仓库的 Pages 设置](https://github.com/morebyoutside/more-last-fortress/settings/pages)中将 Source 设为 GitHub Actions。只使用公开仓库免费托管。
+2. 运行 pages.yml，检查部署结果。使用匿名浏览器验证正式地址、32 项资源、离线重开和存档。
+3. 补充 iOS、Android 及桌面实机验证，结果记录在 TEST_REPORT.md。
+
+源代码和媒体均已纳入 Git。dist 与 Last-Fortress.html 是可重复生成的产物。浏览器测试用本机随机端口，不读取用户浏览器或真实存档。

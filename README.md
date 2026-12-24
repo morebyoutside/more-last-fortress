@@ -46,7 +46,7 @@ node tests/portable.cjs
 
 ## 发布
 
-唯一目标是 morebyoutside/more-last-fortress 的公开 GitHub Pages。远端状态见 [进度记录](DEVELOPMENT_STATUS.md)。首次需要该空仓库的代码、工作流写权限与 Pages 设置权限。选择 Settings → Pages → Source → GitHub Actions。将 main 和 V1.0.0 推送到这个仓库，检查 Pages 工作流部署记录和匿名访问。若首次推送时尚未开启 Pages，开启后可手动执行工作流。工作流运行逻辑测试和压力测试，发布 dist，不上传测试夹具或单文件版。无需域名、Vercel、数据库或付费服务。
+[公开源码](https://github.com/morebyoutside/more-last-fortress) 和 [V1.0.0 标签](https://github.com/morebyoutside/more-last-fortress/tree/V1.0.0) 已上传。发布进度见 [进度记录](DEVELOPMENT_STATUS.md)。首次在 Settings → Pages → Source 选择 GitHub Actions，随后手动执行 pages.yml。此后推送 main 会自动构建和发布。工作流运行逻辑测试和压力测试，发布 dist，不上传测试夹具或单文件版。无需域名、Vercel、数据库或付费服务。
 
 静态文件全部使用相对 URL，部署时保留目录结构和尾部斜线。游戏运行时不需要 Node 或 Python。项目内图片由图像生成工具为本作生成，音频来自 Sound，已转为本地 MP3。道路、光效、徽记与图标为本项目绘制或从生成的图集中裁切。字体来自操作系统。未引入商业游戏素材或在线资产。生成内容未做第三方权利的独立法律审查。
 
