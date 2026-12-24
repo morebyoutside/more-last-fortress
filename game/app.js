@@ -56,7 +56,10 @@ const grid = (parts, n = 3) =>
 const row = (str) => `<div class="row">${str}</div>`;
 const hot = (a, name, off) => B(a, name, "hot", off);
 const gold = (n) => `<span>◉ ${n}</span>`;
+const homePanels = new Set(["tech", "cup", "book", "detail"]);
 const close = () => {
+  home.inert = false;
+  document.body.classList.remove("menu-dialog");
   layer.hidden = true;
   layer.innerHTML = "";
   screen = "";
@@ -70,7 +73,27 @@ function modal(key, title, html, fn = close, cls = "") {
   layer.className = "";
   layer.hidden = false;
   out.hidden = true;
-  layer.innerHTML = `<div class="panel ${cls}"><h2>${title}</h2>${fn ? B("back", "×", "icon") : ""}${html}</div>`;
+  home.inert = true;
+  document.body.classList.toggle("menu-dialog", !home.hidden);
+  if (key === "tower") {
+    layer.innerHTML = `<div class="panel ${cls}"><h2>${title}</h2>${B("back", "×", "icon")}${html}</div>`;
+    return;
+  }
+  const hub = homePanels.has(key);
+  const previous = hub
+    ? B(
+        "back",
+        icon("arrowBack") + (key === "detail" ? "图鉴" : "主城"),
+        "previous",
+      )
+    : "";
+  const dismiss = fn
+    ? `<button class="icon dismiss" data-a="${hub ? "dismiss" : "back"}" aria-label="关闭">${icon("cross")}</button>`
+    : "";
+  layer.innerHTML = `<section class="panel dialog ${cls}" data-screen="${key}" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+    <header>${previous}<h2 id="dialog-title">${title}</h2>${dismiss}</header>
+    <div class="dialog-body">${html}</div>
+  </section>`;
 }
 function ask(str, fn, cancel) {
   confirmFn = fn;
@@ -157,7 +180,7 @@ function menu() {
  ]
    .map(([k, t]) => B(k, icon(k) + t))
    .join("")}</div>
- ${B("offline", '<i></i><span class="offline">' + offlineText + "</span>　V1.0.1")}</div>`;
+ ${B("offline", '<i></i><span class="offline">' + offlineText + "</span>　V1.0.2")}</div>`;
   home.lastElementChild.id = "status";
   for (let j = 0; j < 14; j++)
     home.insertAdjacentHTML(
@@ -214,9 +237,11 @@ function prepare() {
   );
 }
 function research() {
+  const offset =
+    screen === "tech" ? layer.querySelector(".dialog-body").scrollTop : 0;
   modal(
     "tech",
-    "王城科技　✦ " + p.merit,
+    "王城科技 · " + p.merit + " 战功",
     grid(
       tech.map((label, i) => {
         let lv = p.tech[i],
@@ -227,8 +252,10 @@ function research() {
             "<strong>" +
             label +
             "</strong>" +
+            '<span class="ranks">' +
             "◆".repeat(lv) +
             "◇".repeat(3 - lv) +
+            "</span>" +
             "<small>" +
             (lv === 3 ? "已精通" : "研究 · " + price + " 战功") +
             "</small>",
@@ -239,8 +266,9 @@ function research() {
     ) +
       "<p>每项最高三级，效果从下一局开始生效。战斗结算时按守住的波数、首领和难度发放战功。</p>",
   );
+  layer.querySelector(".dialog-body").scrollTop = offset;
 }
-function library() {
+function library(offset = 0) {
   let arrays = [heroes, foes, towers],
     items = arrays[book];
   modal(
@@ -264,8 +292,11 @@ function library() {
           )
         : reactions.map((r) => '<p class="tips">' + r + "</p>").join("")),
   );
+  const body = layer.querySelector(".dialog-body");
+  body.scrollTop = offset;
 }
 function detail(i) {
+  const offset = layer.querySelector(".dialog-body").scrollTop;
   let obj = [heroes, foes, towers][book][i];
   let desc =
     book === 0
@@ -288,7 +319,7 @@ function detail(i) {
     obj.name,
     tile([i + 8, i >= 8 ? i + 5 : i + 16, i][book]) +
       `<p>${obj.info}</p><div class="tips">${desc}</div>`,
-    library,
+    () => library(offset),
     "narrow",
   );
 }
@@ -296,10 +327,14 @@ function records() {
   modal(
     "cup",
     "守城战绩",
-    `<h3>无尽纪录　${p.best} 波　·　${p.score} 分</h3>
- <p>累计守住 ${p.total} 波　·　成就 ${p.medals.length} / 6</p>
- <div class="gold">${p.medals.join("　") || "完成首次防守，点亮成就"}</div><hr>
- ${p.history.map((r) => `<p>${maps[r.map].name} · ${levels[r.d]} · ${heroes[r.hero].name}　${r.endless ? "无尽" : r.won ? "胜利" : "失守"} · ${r.waves} 波　${r.points} 分</p>`).join("") || "尚无战斗记录"}`,
+    `<div class="score-summary">
+    <div>累计守住<strong>${p.total} 波</strong></div>
+    <div>无尽纪录<strong>${p.best} 波</strong></div>
+    <div>无尽最高分<strong>${p.score} 分</strong></div>
+    <div>成就<strong>${p.medals.length} / 6</strong></div>
+    </div>
+    <div class="medals">${p.medals.map((name) => "<span>" + icon("cup") + name + "</span>").join("") || "完成首次防守，点亮成就"}</div>
+    <div class="history">${p.history.map((r) => `<div class="match">${tile(8 + r.hero)}<span>${maps[r.map].name} · ${levels[r.d]}<small>${heroes[r.hero].name}</small></span><b>${r.endless ? "无尽" : r.won ? "胜利" : "失守"} · ${r.waves} 波</b><strong>${r.points} 分</strong></div>`).join("") || "尚无战斗记录"}</div>`,
   );
 }
 function help() {
@@ -321,7 +356,7 @@ function settings() {
     `${["music", "sfx"].map((k, i) => `<label>${i ? "音效" : "音乐"}<input type="range" data-vol="${k}" min="0" max="100" value="${Math.round(p[k] * 100)}"></label>`).join("")}
  ${row(B("mute", p.mute ? "开启声音" : "一键静音") + B("help", "新手教学") + B("offline", "离线安装"))}<hr>
  ${row(B("export", "导出存档") + B("import", "导入存档") + B("erase", "删除存档", "danger"))}
- <p>数据仅保存在此设备，请定期导出备份。<br>More Game Studio · V1.0.1</p>`,
+ <p>数据仅保存在此设备，请定期导出备份。<br>More Game Studio · V1.0.2</p>`,
     close,
     "narrow",
   );
@@ -632,6 +667,9 @@ function action(key) {
     case "continue":
       begin(true);
       break;
+    case "dismiss":
+      close();
+      break;
     case "back":
       back?.();
       break;
@@ -840,6 +878,10 @@ function action(key) {
 }
 document.addEventListener("pointerdown", () => A.unlock(p), { passive: true });
 document.onclick = (e) => {
+  if (e.target === layer && homePanels.has(screen)) {
+    back();
+    return;
+  }
   const btn = e.target.closest("button");
   if (!btn || btn.disabled || !btn.isConnected) return;
   action(btn.dataset.a);

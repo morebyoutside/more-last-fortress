@@ -1,4 +1,4 @@
-# V1.0.1 开发交接
+# V1.0.2 开发交接
 
 项目目录 more-last-fortress，分支 main。目标账号 morebyoutside。[公开仓库](https://github.com/morebyoutside/more-last-fortress) 已建立。没有改动其他 GitHub 或 Vercel 项目。
 
@@ -8,6 +8,10 @@
 |P1 地图、成长、塔、英雄与难度|十二个战役条件有通关记录|
 |P2 美术、音频与体验|已接入本地资源，真实手机性能、交互和听感待验收|
 |P3 测试与发布|已在 GitHub Pages 上线并通过 Chromium 离线回归，真机待验收|
+
+## V1.0.2 横屏面板修复
+
+面板按安全区可用宽高居中，标题和导航固定。正文独立滚动，主菜单在弹层开启期间无法接收操作。新增 tests/panels.cjs 模拟刘海屏和短屏浏览器。
 
 ## V1.0.1 触控修复
 

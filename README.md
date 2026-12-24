@@ -1,6 +1,6 @@
 # 孤城：最后防线 · Last Fortress
 
-More Game Studio · V1.0.1 · 简体中文 · 横屏塔防
+More Game Studio · V1.0.2 · 简体中文 · 横屏塔防
 
 **[打开游戏](https://morebyoutside.github.io/more-last-fortress/)**　·　[部署记录](https://github.com/morebyoutside/more-last-fortress/actions/runs/51529278982)
 
@@ -15,13 +15,13 @@ More Game Studio · V1.0.1 · 简体中文 · 横屏塔防
 3. 点「迎战」。右上可暂停、切换倍速和全屏。点放大镜放大地图，再点一次恢复全景。放大后单指拖动，双指捏合也能缩放。移到后台或转为竖屏会中止正在进行的战斗。
 4. 英雄自动普攻。骑士、祭司的技能直接作用于城堡。射手、法师的技能以及全局陨星需要再点地图选定区域。瞄准时右下可取消。图鉴内有克制关系和共鸣数值。
 5. 每两波选一次强化，每五波迎战首领。守完 15 波收复当前章节。暂停页可带存档返回，或按已守住波次结算。重新开始会放弃当局收益。结算才发放战功并推进英雄解锁。
-6. 在主菜单研究科技，查看图鉴或战绩。无尽模式按已解锁地图开放，最高完整波数与最高分独立记录。
+6. 在主菜单右下角进入科技、图鉴或战绩。上下滑动查看内容，用左上角返回上一级或点右上角「×」回主城。无尽模式按已解锁地图开放，最高完整波数与最高分独立记录。
 
 ## 全屏与更新
 
 点主菜单右上角「全屏」，或在战场上点暂停键旁的四角图标。再次点击可退出。受浏览器限制不能直接全屏时，尤其在 iPhone 上，建议从 Safari 添加到主屏幕后启动。浏览器和主屏幕应用可能不共享存档，请先导出。
 
-已安装旧版本时，先联网打开，等待更新下载完毕，关闭所有游戏窗口后重新打开。核对左下角显示 V1.0.1。不要清除网站数据，以免丢失存档。
+已安装旧版本时，先联网打开，等待更新下载完毕，关闭所有游戏窗口后重新打开。核对左下角显示 V1.0.2。不要清除网站数据，以免丢失存档。
 
 ## 离线安装
 
@@ -50,12 +50,13 @@ python3 -m http.server 3000 --directory dist --bind 127.0.0.1
 npm install --no-save --package-lock=false playwright@1.62.1
 npm run browser
 node tests/touch.cjs
+node tests/panels.cjs
 node tests/portable.cjs
 ```
 
 ## 发布
 
-[公开源码](https://github.com/morebyoutside/more-last-fortress) 和 [V1.0.1 标签](https://github.com/morebyoutside/more-last-fortress/tree/V1.0.1) 已上传。发布进度见 [进度记录](DEVELOPMENT_STATUS.md)。Pages 已启用 GitHub Actions。推送 main 会自动构建和发布。运行 node tests/pages.cjs 可在独立 Chromium 会话中对正式站点进行匿名访问及离线回归。工作流运行逻辑测试和压力测试，发布 dist，不上传测试夹具或单文件版。无需域名、Vercel、数据库或付费服务。
+[公开源码](https://github.com/morebyoutside/more-last-fortress) 和 [V1.0.2 标签](https://github.com/morebyoutside/more-last-fortress/tree/V1.0.2) 已上传。发布进度见 [进度记录](DEVELOPMENT_STATUS.md)。Pages 已启用 GitHub Actions。推送 main 会自动构建和发布。运行 node tests/pages.cjs 可在独立 Chromium 会话中对正式站点进行匿名访问及离线回归。运行 node tests/panels.cjs --live 可在独立浏览器内测试正式站点的横屏安全区、左右返回键、图鉴详情和长战绩列表。工作流运行逻辑测试和压力测试，发布 dist，不上传测试夹具或单文件版。无需域名、Vercel、数据库或付费服务。
 
 静态文件全部使用相对 URL，部署时保留目录结构和尾部斜线。游戏运行时不需要 Node 或 Python。项目内图片由图像生成工具为本作生成，音频来自 Sound，已转为本地 MP3。道路、光效、徽记与图标为本项目绘制或从生成的图集中裁切。字体来自操作系统。未引入商业游戏素材或在线资产。生成内容未做第三方权利的独立法律审查。
 

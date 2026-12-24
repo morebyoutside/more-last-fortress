@@ -1,7 +1,7 @@
 {
   "name": "more-last-fortress",
   "type": "module",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "scripts": {
     "test": "node tests/logic.js",

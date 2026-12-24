@@ -149,12 +149,14 @@ server.listen(0, "127.0.0.1", async () => {
     await act("offline");
     await act("retry");
     await p.waitForFunction(() =>
-      document.querySelector("#status").innerText.includes("失败"),
+      document.querySelector("#layer .offline").innerText.includes("失败"),
     );
     await ctx.setOffline(false);
     await act("retry");
     await p.waitForFunction(() =>
-      document.querySelector("#status").innerText.includes("已准备完成"),
+      document
+        .querySelector("#layer .offline")
+        .innerText.includes("已准备完成"),
     );
     assert.ok(
       await p.evaluate(

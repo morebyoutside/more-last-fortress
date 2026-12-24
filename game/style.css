@@ -36,6 +36,8 @@ main {
   inset: env(safe-area-inset-top) env(safe-area-inset-right)
     env(safe-area-inset-bottom) env(safe-area-inset-left);
   overflow: hidden;
+  /* Focus or scrollIntoView must never move the safe-area origin. */
+  overflow: clip;
 }
 #sky {
   background:
@@ -150,6 +152,8 @@ svg {
 }
 #home {
   padding: 3.4vmin 4vw;
+  overflow: hidden;
+  overflow: clip;
 }
 #home .bar {
   align-items: flex-start;
@@ -302,14 +306,19 @@ svg {
 #layer {
   background: #031426a6;
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  padding: clamp(6px, 2vmin, 22px) clamp(10px, 2vmin, 24px);
   place-items: center;
   z-index: 4;
   backdrop-filter: blur(4px);
 }
 .panel {
   position: relative;
-  width: min(92vw, 940px);
-  max-height: 95%;
+  /* Percentages follow main's safe area, including when the board is letterboxed. */
+  width: min(100%, 940px);
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
   overflow: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
@@ -331,7 +340,7 @@ svg {
   }
 }
 .panel.narrow {
-  width: min(88vw, 590px);
+  width: min(100%, 590px);
 }
 h2,
 h3,
@@ -367,7 +376,7 @@ p {
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(var(--n, 3), 1fr);
+  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
   gap: clamp(6px, 1.4vmin, 18px);
   margin: 2vmin auto;
 }
@@ -943,4 +952,222 @@ main {
 }
 main:has(#layer.side:not([hidden])) #hud {
   visibility: hidden;
+}
+
+/* Keep a continuous backdrop behind the safe area and the device cutout. */
+body.menu-dialog #sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #031426b8;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+body.menu-dialog #layer {
+  background: transparent;
+  backdrop-filter: none;
+}
+body.menu-dialog #home {
+  visibility: hidden;
+}
+.panel.dialog {
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  overflow: hidden;
+}
+.dialog header {
+  flex: none;
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 52px;
+  padding: 4px 58px;
+  background: linear-gradient(0deg, #0a1c3147, transparent);
+  border-bottom: 1px solid #eaba6960;
+}
+.dialog header h2 {
+  margin: 0;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.dialog:has(.previous) header {
+  padding-inline: 90px;
+}
+.dialog .previous,
+.dialog .dismiss {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  min-height: 44px;
+}
+.dialog .previous {
+  left: 4px;
+  gap: 4px;
+  padding: 0 12px 0 7px;
+}
+.dialog .previous svg {
+  width: 1.25em;
+}
+.dialog .dismiss {
+  right: 4px;
+  width: 44px;
+}
+.dialog .dismiss svg {
+  width: 23px;
+  height: 23px;
+}
+.dialog-body {
+  min-height: 0;
+  padding: clamp(10px, 2.5vmin, 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  overflow-wrap: anywhere;
+  scrollbar-color: #d4a65b #11283b;
+}
+.dialog-body > :first-child {
+  margin-top: 0;
+}
+.dialog-body > :last-child {
+  margin-bottom: 0;
+}
+.dialog-body .card {
+  min-width: 0;
+}
+.dialog[data-screen="tech"] .card {
+  gap: 3px;
+}
+.dialog[data-screen="tech"] .card svg {
+  color: #ffdf86;
+}
+.dialog[data-screen="tech"] .card:disabled {
+  opacity: 0.83;
+}
+.ranks {
+  color: #f6ca6d;
+  letter-spacing: 0.25em;
+}
+.dialog[data-screen="book"] .row {
+  margin-bottom: 10px;
+}
+.dialog[data-screen="book"] .row button {
+  min-height: 44px;
+}
+.score-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 10px 0;
+  background: #071b2f80;
+  border-radius: 12px;
+}
+.score-summary div {
+  font-size: 0.92em;
+  color: #c3dbea;
+}
+.score-summary div + div {
+  border-left: 1px solid #bac9d344;
+}
+.score-summary strong {
+  display: block;
+  color: #ffda84;
+  font-size: 1.35em;
+}
+.medals,
+.medals span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.medals {
+  flex-wrap: wrap;
+  margin: 12px 0;
+  color: #ffe5a7;
+}
+.medals span {
+  border: 1px solid #c4a26688;
+  border-radius: 20px;
+  background: #7c592a36;
+  padding: 4px 10px;
+  font-size: 0.92em;
+}
+.medals svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+.history {
+  padding-top: 10px;
+  border-top: 1px solid #f5c87c55;
+}
+.match {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.7fr);
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  text-align: left;
+  border-radius: 10px;
+}
+.match:nth-child(odd) {
+  background: #25435f85;
+}
+.match .tile {
+  width: clamp(36px, 9vmin, 64px);
+}
+.match small {
+  display: block;
+  color: #bfd4e7;
+}
+.match strong {
+  text-align: right;
+  color: #ffda84;
+}
+@container (height < 435px) {
+  .dialog[data-screen="tech"] .grid {
+    gap: 8px;
+  }
+  .dialog[data-screen="tech"] .card {
+    padding: 7px 2px;
+  }
+  .dialog[data-screen="tech"] .card strong {
+    font-size: 1em;
+  }
+  .dialog[data-screen="tech"] .card svg {
+    display: none;
+  }
+  .dialog[data-screen="book"] .grid {
+    gap: 8px;
+    margin-top: 0;
+  }
+  .dialog[data-screen="book"] .card {
+    flex-direction: row;
+    padding: 6px 2px;
+    min-height: 52px;
+  }
+  .dialog[data-screen="book"] .tile {
+    width: clamp(33px, 6cqw, 48px);
+  }
+}
+@container (width < 560px) {
+  .dialog:has(.previous) header {
+    padding-inline: 75px;
+  }
+  .dialog .previous {
+    padding: 0 6px;
+  }
+  .dialog[data-screen="tech"] .grid,
+  .dialog[data-screen="book"] .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dialog[data-screen="book"] .row button {
+    padding: 4px 9px;
+  }
+  .match {
+    padding: 5px;
+    gap: 6px;
+    font-size: 13px;
+  }
 }
