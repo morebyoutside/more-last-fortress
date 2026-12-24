@@ -1,4 +1,4 @@
-# V1.0.0 开发交接
+# V1.0.1 开发交接
 
 项目目录 more-last-fortress，分支 main。目标账号 morebyoutside。[公开仓库](https://github.com/morebyoutside/more-last-fortress) 已建立。没有改动其他 GitHub 或 Vercel 项目。
 
@@ -9,7 +9,11 @@
 |P2 美术、音频与体验|已接入本地资源，真实手机性能、交互和听感待验收|
 |P3 测试与发布|已在 GitHub Pages 上线并通过 Chromium 离线回归，真机待验收|
 
-## 首次发布记录
+## V1.0.1 触控修复
+
+[发布任务](https://github.com/morebyoutside/more-last-fortress/actions/runs/51569167396) 已成功部署 cfea975。正式站的 Chromium 回归验证了全屏、边缘建塔、断网续战与重新读档。iPhone 和 Android 实机仍待验证。
+
+## V1.0.0 首次发布记录
 
 远端 main 的首个发布提交为 91b530d，已核实 V1.0.0 指向该提交。匿名访问仓库首页返回 HTTP 200。
 
