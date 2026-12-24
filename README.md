@@ -2,7 +2,7 @@
 
 More Game Studio · V1.0.2 · 简体中文 · 横屏塔防
 
-**[打开游戏](https://morebyoutside.github.io/more-last-fortress/)**　·　[部署记录](https://github.com/morebyoutside/more-last-fortress/actions/runs/51529278982)
+**[打开游戏](https://morebyoutside.github.io/more-last-fortress/)**　·　[部署记录](https://github.com/morebyoutside/more-last-fortress/actions/runs/51603437538)
 
 ![孤城](game/assets/cover.webp)
 

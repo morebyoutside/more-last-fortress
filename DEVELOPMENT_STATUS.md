@@ -11,6 +11,8 @@
 
 ## V1.0.2 横屏面板修复
 
+[发布任务](https://github.com/morebyoutside/more-last-fortress/actions/runs/51603437538) 已成功部署 2499004，版本标签 V1.0.2。正式站通过六组 Chromium 横屏安全区模拟、离线读档和战斗回归。GitHub Actions 提示部分操作声明使用 Node 20 并已切换至 Node 24 执行，后续维护时可更新工作流依赖。
+
 面板按安全区可用宽高居中，标题和导航固定。正文独立滚动，主菜单在弹层开启期间无法接收操作。新增 tests/panels.cjs 模拟刘海屏和短屏浏览器。
 
 ## V1.0.1 触控修复
