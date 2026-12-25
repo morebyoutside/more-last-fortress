@@ -7,7 +7,7 @@ let ctx,
   pool = {},
   last = 0,
   active = 0;
-const names = "menu battle boss arrow magic boom up build tap win loss".split(
+const names = "menu battle boss voyage invasion relic arrow magic boom up build tap win loss".split(
   " ",
 );
 export function volume(p) {

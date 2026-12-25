@@ -27,6 +27,7 @@ export const icon = (k) =>
   paths[k] +
   '"/></svg>';
 export function tile(n) {
+  if(n>=24)return '<span class="tile lost" style="background-position:'+((n-24)%5)*25+'% '+Math.floor((n-24)/5)*25+'%"></span>'
   return (
     '<span class="tile ' +
     (n > 15 ? "mon" : "") +

@@ -23,7 +23,7 @@ for (let name of fs.readdirSync("game").filter((n) => n.endsWith(".js"))) {
       'export const offlineText="单文件版 · 内置资源";export function install(){}';
   if (name === "app.js") {
     const from = script.indexOf("function offline()"),
-      to = script.indexOf("function exportSave()");
+      to = script.indexOf("function exportSave(");
     if (from < 0 || to < 0) throw Error("Portable format mismatch");
     script =
       script.slice(0, from) +

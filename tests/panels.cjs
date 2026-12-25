@@ -122,10 +122,10 @@ server.listen(0, "127.0.0.1", async () => {
     await tap("tab:1");
     await verify();
     await capture("book");
-    await tap("detail:10");
+    await tap("detail:23");
     await verify();
     await tap("back");
-    assert.match(await p.innerText("#layer"), /暗影领主/);
+    assert.match(await p.innerText("#layer"), /永夜之王/);
     await tap("tab:3");
     await tap("dismiss");
     console.log(
@@ -171,7 +171,7 @@ server.listen(0, "127.0.0.1", async () => {
             .evaluate((el) => (el.scrollTop = el.scrollHeight));
           const offset = await scroll();
           assert.ok(offset > 0);
-          await tap("detail:10");
+          await tap("detail:23");
           await verify();
           await tap("back");
           await verify();
