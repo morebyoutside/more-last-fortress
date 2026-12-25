@@ -1,3 +1,4 @@
+import {baseFields} from "./modes.js";
 import { maps, locate } from "./maps.js";
 import { heroes, foes, towers, perks } from "./data.js";
 export const dt = 1 / 30;
@@ -12,6 +13,7 @@ export function create(
 ) {
   let max = [38, 28, 24, 20][d] + tech[0] * 3;
   return {
+    ...baseFields(endless?"endless":"campaign"),
     map,
     hero,
     d,

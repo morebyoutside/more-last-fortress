@@ -120,6 +120,7 @@ export const maps = [
     ],
   },
 ];
+maps.forEach((m,id)=>{m.id=id;m.waves=15})
 for (const m of maps)
   m.routes = m.paths.map((path) => {
     let length = 0,
