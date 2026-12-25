@@ -1,5 +1,6 @@
-import {storm,hidden,devicePoint,deviceInfo} from "./waves.js"
-import { maps, locate } from "./maps.js";
+import { lostBox } from "./icons.js";
+import { storm, hidden, devicePoint, deviceInfo } from "./waves.js";
+import { maps, locate, pathsFor, routesFor } from "./maps.js";
 import { foes, towers, heroes, flying } from "./data.js";
 import { stat } from "./engine.js";
 import { sound } from "./audio.js";
@@ -17,7 +18,7 @@ world.width = 1800;
 world.height = 900;
 const images = {};
 export const loaded = Promise.all(
-  ["units","monsters","lost", ...maps.map(m=>"map"+m.id)].map((n) => {
+  ["units", "monsters", "lost", ...maps.map((m) => "map" + m.id)].map((n) => {
     let a = (images[n] = new Image());
     a.src = "./assets/" + n + ".webp";
     return a.decode();
@@ -119,9 +120,9 @@ function text(str, x, y, size = 16, color = "#fff3c2") {
   c.fillText(str, x, y);
 }
 function sprite(i, x, y, w, h = w) {
-  if(i>=24){
-    const id=i-24,col=id%5,row=Math.floor(id/5),bounds=[0,246,487,714,954,1230],xs=[0,257,495,745,1004,1254]
-    c.drawImage(images.lost,xs[col]+2,bounds[row]+2,xs[col+1]-xs[col]-4,bounds[row+1]-bounds[row]-4,x-w/2,y-h,w,h);return
+  if (i >= 24) {
+    c.drawImage(images.lost, ...lostBox(i), x - w / 2, y - h, w, h);
+    return;
   }
   let id = i >= 16 ? i - 16 : i;
   c.drawImage(
@@ -136,21 +137,24 @@ function sprite(i, x, y, w, h = w) {
     h,
   );
 }
-function ground(id) {
+function ground(s) {
+  const id = s.map;
   c = world.getContext("2d");
   c.setTransform(1.8, 0, 0, 1.8, 0, 0);
   c.drawImage(images["map" + id], 0, 0, 1000, 500);
   let m = maps[id],
     seed = 1097,
     rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  let colors = m.tint||[
-    ["#536631", "#b8874f", "#fbdb93", "#e8b66f"],
-    ["#557ca2", "#7597ad", "#effbff", "#b1d9e7"],
-    ["#3a2433", "#704336", "#e59a62", "#b47154"],
-  ][id];
+  let colors =
+    m.tint ||
+    [
+      ["#536631", "#b8874f", "#fbdb93", "#e8b66f"],
+      ["#557ca2", "#7597ad", "#effbff", "#b1d9e7"],
+      ["#3a2433", "#704336", "#e59a62", "#b47154"],
+    ][id];
   for (let j = 0; j < 4; j++)
-    for (let p of m.paths) line(p, colors[j], [56, 51, 46, 41][j]);
-  for (let route of m.routes)
+    for (let p of pathsFor(s)) line(p, colors[j], [56, 51, 46, 41][j]);
+  for (let route of routesFor(s))
     for (let a of route.parts) {
       for (let i = 0; i < a.len; i += 3 + rand() * 4) {
         let dir = rand() > 0.5 ? -1 : 1,
@@ -180,7 +184,7 @@ function ground(id) {
     oval(x, y + 2, 26, 15, "#ba905d");
   }
   c = ctx;
-  terrain = id;
+  terrain = pathsFor(s);
 }
 export function effect(k, a, b, color, r = 0, label = "") {
   if (typeof k === "number")
@@ -208,12 +212,33 @@ function drawFX(now) {
       dy = Y - y;
     c.save();
     c.globalAlpha = Math.min(1, (1 - u) * 2);
-    if(k===9||k===11){
-      for(let j=0;j<3;j++)oval(X,Y,10+(u*55+j*12)%54,8+(u*34+j*8)%34,null,color,2)
-    }else if(k===10){
-      sprite(33,x+dx*progress,y+dy*progress-32*Math.sin(progress*Math.PI),30)
-      line([[x+dx*progress,y+dy*progress-12],[X,Y]],color,2)
-    }else if (k === 3 || k === 6||k===8) {
+    if (k === 9 || k === 11) {
+      for (let j = 0; j < 3; j++)
+        oval(
+          X,
+          Y,
+          10 + ((u * 55 + j * 12) % 54),
+          8 + ((u * 34 + j * 8) % 34),
+          null,
+          color,
+          2,
+        );
+    } else if (k === 10) {
+      sprite(
+        33,
+        x + dx * progress,
+        y + dy * progress - 32 * Math.sin(progress * Math.PI),
+        30,
+      );
+      line(
+        [
+          [x + dx * progress, y + dy * progress - 12],
+          [X, Y],
+        ],
+        color,
+        2,
+      );
+    } else if (k === 3 || k === 6 || k === 8) {
       let path = [[x, y]];
       for (let j = 1; j < 8; j++)
         path.push([
@@ -276,59 +301,102 @@ function drawFX(now) {
     c.restore();
   }
 }
-function atmosphere(s,now){
- const m=maps[s.map],a=now/1000,pulse=Math.sin(4*a),time=s.time-s.started
- const wet=s.map===5
- if(wet||s.map===6){
-   for(let i=0;i<(low?7:20);i++){
-    let x=(i*113+a*(wet?14:33))%1140-70,y=i%2?485-i*2:10+i*2
-    if(wet){
-     y+=Math.sin(x*.03+a*2)*7-(s.wave%2?0:16)
-     line([[x-26,y],[x-7,y+5],[x+11,y+3],[x+24,y-2]],"#c7ffffa5",3)
-    }else{
-     for(let j=-1;j<2;j++)oval(x+j*43,y+6*Math.abs(j),45,20,"#ffe9ff40")
+function atmosphere(s, now) {
+  const m = maps[s.map],
+    a = now / 1000,
+    pulse = Math.sin(4 * a),
+    time = s.time - s.started;
+  const wet = s.map === 5;
+  if (wet || s.map === 6) {
+    for (let i = 0; i < (low ? 7 : 20); i++) {
+      let x = ((i * 113 + a * (wet ? 14 : 33)) % 1140) - 70,
+        y = i % 2 ? 485 - i * 2 : 10 + i * 2;
+      if (wet) {
+        y += Math.sin(x * 0.03 + a * 2) * 7 - (s.wave % 2 ? 0 : 16);
+        line(
+          [
+            [x - 26, y],
+            [x - 7, y + 5],
+            [x + 11, y + 3],
+            [x + 24, y - 2],
+          ],
+          "#c7ffffa5",
+          3,
+        );
+      } else {
+        for (let j = -1; j < 2; j++)
+          oval(x + j * 43, y + 6 * Math.abs(j), 45, 20, "#ffe9ff40");
+      }
     }
-   }
- }
- if(s.phase==="fight"&&s.weather&&s.weather!==4){
-   if(storm(s)){
-     const stormColor=["","#76dbff30","#ffc36442","#446ed43d"][s.weather]
-     c.fillStyle=stormColor;c.fillRect(0,0,1000,500)
-     for(let i=0;i<(low?12:38);i++){
-      let x=(i*141+now*.14)%1300-150,y=(i*73+(s.weather===3?now*.5:0))%500
-      if(s.weather===1)oval(x,y,132,33,"#baeaff19")
-      else line([[x,y],[x+(s.weather===2?50:-11),y+(s.weather===2?-6:19)]],s.weather===2?"#ffdb8f99":"#c9f8ffbb",2)
-     }
-   }else if(time%12>=4&&time%12<6)text(["","幽雾将至","沙暴将至","雷雨将至"][s.weather],500,105,19)
- }
- if(s.weather===4){
-   for(const r of m.routes){
-     let p={pos:r.length*.28};locate(p,r)
-     portal(p.x,p.y,pulse)
-   }
- }
- for(const i of m.floating||[]){
-    let [x,y]=m.pads[i]
-    oval(x,y,39+pulse,25,null,"#65ebff",4)
-    text("↑",x+33,y-15,20,"#affaff")
- }
- const point=devicePoint(s)
- if(point){
-   const [x,y]=point,ready=s.device<=s.time,color=ready?"#ffde76":"#a3b8cc"
-   oval(x,y,35+pulse,16,"#10275599",color,3)
-   if(s.beaconMax){
-      sprite(28,x,y+4,77)
-      text((s.challenge===7?"南城 ":"灯塔 ")+s.beacon,x,y-73,17,s.beacon<7?"#ffa473":color)
-   }else{
-      sprite(s.map===4?43:25,x,y+3,50)
-      text(ready?deviceInfo(s)[0]:Math.ceil(s.device-s.time)+"秒",x,y+18,16,color)
-   }
- }
- if(s.bot?.until>s.time)sprite(42,s.bot.x,s.bot.y,50)
+  }
+  if (s.phase === "fight" && s.weather && s.weather !== 4) {
+    if (storm(s)) {
+      const stormColor = ["", "#76dbff30", "#ffc36442", "#446ed43d"][s.weather];
+      c.fillStyle = stormColor;
+      c.fillRect(0, 0, 1000, 500);
+      for (let i = 0; i < (low ? 12 : 38); i++) {
+        let x = ((i * 141 + now * 0.14) % 1300) - 150,
+          y = (i * 73 + (s.weather === 3 ? now * 0.5 : 0)) % 500;
+        if (s.weather === 1) oval(x, y, 132, 33, "#baeaff19");
+        else
+          line(
+            [
+              [x, y],
+              [
+                x + (s.weather === 2 ? 50 : -11),
+                y + (s.weather === 2 ? -6 : 19),
+              ],
+            ],
+            s.weather === 2 ? "#ffdb8f99" : "#c9f8ffbb",
+            2,
+          );
+      }
+    } else if (time % 12 >= 4 && time % 12 < 6)
+      text(["", "幽雾将至", "沙暴将至", "雷雨将至"][s.weather], 500, 81, 18);
+  }
+  if (s.weather === 4) {
+    for (const r of m.routes) {
+      let p = { pos: r.length * 0.28 };
+      locate(p, r);
+      portal(p.x, p.y, pulse);
+    }
+  }
+  for (const i of m.floating || []) {
+    let [x, y] = m.pads[i];
+    oval(x, y, 39 + pulse, 25, null, "#65ebff", 4);
+    text("↑", x + 33, y - 15, 20, "#affaff");
+  }
+  const point = devicePoint(s);
+  if (point) {
+    const [x, y] = point,
+      ready = s.device <= s.time,
+      color = ready ? "#ffde76" : "#a3b8cc";
+    oval(x, y, 35 + pulse, 16, "#10275599", color, 3);
+    if (s.beaconMax) {
+      sprite(28, x, y + 4, 77);
+      text(
+        (s.challenge === 7 ? "南城 " : "灯塔 ") + s.beacon,
+        x,
+        y - 73,
+        17,
+        s.beacon < 7 ? "#ffa473" : color,
+      );
+    } else {
+      sprite(s.map === 4 ? 43 : 25, x, y + 3, 50);
+      text(
+        ready ? deviceInfo(s)[0] : Math.ceil(s.device - s.time) + "秒",
+        x,
+        y + 18,
+        16,
+        color,
+      );
+    }
+  }
+  if (s.bot?.until > s.time) sprite(42, s.bot.x, s.bot.y, 50);
 }
-function portal(x,y,pulse){
- oval(x,y,32+pulse*4,19,"#552580ab","#eba3ff",4)
- oval(x,y,20-pulse*5,10,"#302453","#bb83ff",2)
+function portal(x, y, pulse) {
+  oval(x, y, 32 + pulse * 4, 19, "#552580ab", "#eba3ff", 4);
+  oval(x, y, 20 - pulse * 5, 10, "#302453", "#bb83ff", 2);
 }
 
 export function draw(s, now, selected, aim, info) {
@@ -346,14 +414,14 @@ export function draw(s, now, selected, aim, info) {
   c.translate(500 + ox, 250 + oy);
   c.scale(zoom, zoom);
   c.translate(-500, -250);
-  if (terrain !== s.map) ground(s.map);
+  if (terrain !== pathsFor(s)) ground(s);
   c.drawImage(world, 0, 0, 1000, 500);
   c.fillStyle =
     "rgba(25,27,91," + (0.16 - 0.16 * Math.cos(s.wave * 0.65)) + ")";
   c.fillRect(0, 0, 1000, 500);
   let pulse = Math.sin(now * 0.004);
-  atmosphere(s,now)
-  maps[s.map].paths.forEach((p, i) => {
+  atmosphere(s, now);
+  pathsFor(s).forEach((p, i) => {
     let y = p[0][1];
     for (let j = 0; j < 2; j++) {
       let x = 33 + j * 13 + pulse * 4;
@@ -489,7 +557,8 @@ export function draw(s, now, selected, aim, info) {
         t.evo === 2 ? "#91ffff" : "#ffd64a",
         "#59351a",
       );
-    if (t.guard?.until > s.time) sprite(t.k===10?42:8, t.guard.x - 19, t.guard.y + 8, 40);
+    if (t.guard?.until > s.time)
+      sprite(t.k === 10 ? 42 : 8, t.guard.x - 19, t.guard.y + 8, 40);
   });
   const u = s.unit;
   oval(u.x, u.y + 4, 23, 10, "#ffd34866", "#ffefa1");
@@ -509,16 +578,23 @@ export function draw(s, now, selected, aim, info) {
     let x = e.x,
       y = e.y + (fly ? -21 : 6) + bob * (fly ? 6 : 2);
     oval(x, e.y + 5, size * 0.41, size * 0.16, "#2c141b59");
-    if(e.dive>s.time){
-       oval(x,e.y,32+pulse*4,18,"#593718bb","#ffe059",4)
-       text("！破土",x,e.y-32,17);continue
+    if (e.dive > s.time) {
+      oval(x, e.y, 32 + pulse * 4, 18, "#593718bb", "#ffe059", 4);
+      text("！破土", x, e.y - 32, 17);
+      continue;
     }
-    if(boss&&s.time-e.born<1.5)portal(x,e.y,pulse)
-    if(e.jump>s.time) {portal(x,e.y,pulse);text("跃迁",x,y-78)}
-    if(e.elite)oval(x,e.y,30,12,null,"#ff8357",3)
-    if(hidden(s,e)){c.globalAlpha=.36;text("隐",x,y-60)}
+    if (boss && s.time - e.born < 1.5) portal(x, e.y, pulse);
+    if (e.jump > s.time) {
+      portal(x, e.y, pulse);
+      text("跃迁", x, y - 78);
+    }
+    if (e.elite) oval(x, e.y, 30, 12, null, "#ff8357", 3);
+    if (hidden(s, e)) {
+      c.globalAlpha = 0.36;
+      text("隐", x, y - 60);
+    }
     sprite(foes[e.k].sprite, x, y, size, size + (!fly ? bob * 2 : 0));
-    c.globalAlpha=1;
+    c.globalAlpha = 1;
     if (e.ward || e.frozen > s.time || e.slow > s.time)
       oval(
         x,

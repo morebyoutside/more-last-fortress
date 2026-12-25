@@ -1,7 +1,21 @@
-import {challenges,claim,expedition,relics,quality,events} from "./modes.js"
-import {briefing,deviceInfo,devicePoint,useDevice,storm} from "./waves.js"
-import {boss as isBoss} from "./data.js"
-let mode="campaign",challenge=-1
+import {
+  challenges,
+  claim,
+  expedition,
+  relics,
+  quality,
+  events,
+} from "./modes.js";
+import {
+  briefing,
+  deviceInfo,
+  devicePoint,
+  useDevice,
+  storm,
+} from "./waves.js";
+import { talents, boss as isBoss } from "./data.js";
+let mode = "campaign",
+  challenge = -1;
 import * as E from "./engine.js";
 import * as V from "./render.js";
 import * as A from "./audio.js";
@@ -50,7 +64,7 @@ const store = () => {
   try {
     S.save(p);
   } catch (e) {
-    toast(e.message.includes("保护")?e.message:"保存失败，请导出存档");
+    toast(e.message.includes("保护") ? e.message : "保存失败，请导出存档");
   }
 };
 const B = (a, name, cls = "", off = false) =>
@@ -60,7 +74,15 @@ const grid = (parts, n = 3) =>
 const row = (str) => `<div class="row">${str}</div>`;
 const hot = (a, name, off) => B(a, name, "hot", off);
 const gold = (n) => `<span>◉ ${n}</span>`;
-const homePanels = new Set(["tech", "cup", "book", "detail"]);
+const homePanels = new Set([
+  "tech",
+  "cup",
+  "book",
+  "detail",
+  "vault",
+  "map",
+  "trials",
+]);
 const close = () => {
   home.inert = false;
   document.body.classList.remove("menu-dialog");
@@ -87,7 +109,8 @@ function modal(key, title, html, fn = close, cls = "") {
   const previous = hub
     ? B(
         "back",
-        icon("arrowBack") + (key === "detail" ? "图鉴" : "主城"),
+        icon("arrowBack") +
+          (key === "detail" ? "图鉴" : key === "vault" ? "科技" : "主城"),
         "previous",
       )
     : "";
@@ -176,7 +199,7 @@ function menu() {
   home.innerHTML = `<div class="bar"><div class="brand">${icon("crest")}More Game Studio</div><div class="row">${fullButton() + B("mute", icon(p.mute ? "off" : "on"), "icon") + B("settings", icon("settings"), "icon")}</div></div>
  <div class="menu"><div class="logo"><h1>孤城</h1><div class="crest"><h2>最后防线</h2></div><small>LAST FORTRESS</small><div class="edition">✦　失落大陆　✦</div></div>
  <div class="actions">${hot("campaign", icon("swords") + "战役模式") + B("infinite", icon("loop") + "无尽模式")}</div>
- <div class="actions more">${B("trip",icon("crest")+(p.journey?"继续远征":"遗迹远征"))+B("trials",icon("meteor")+"极限挑战")}</div>
+ <div class="actions more">${B("trip", icon("crest") + (p.journey ? "继续远征" : "遗迹远征")) + B("trials", icon("meteor") + "极限挑战")}</div>
  ${p.run ? B("continue", "▶  继续守城 · " + maps[p.run.map].name + "  第 " + Math.max(1, p.run.wave) + " 波") : ""}</div>
  <div class="deck">${[
    ["tech", "城堡科技"],
@@ -198,63 +221,293 @@ function menu() {
   ])
     $("[data-a=" + key + "]").ariaLabel = name;
 }
-const titles={campaign:"失落大陆",endless:"无尽守望",dark:"黑暗侵袭",trial:"极限挑战",trip:"遗迹远征"}
-const stars=n=>"★".repeat(n)+"☆".repeat(3-n)
-const medal=()=>p.dark===maps.length?"逐暗之王":p.clear===maps.length?"黎明领主":p.victories?"远征先驱":"孤城守护者"
-const seed=()=>Math.floor(Math.random()*4294967296)
-function select(){
- const dark=mode==="dark", cleared=dark?p.dark:p.clear
- const coords=[[13,72],[13,26],[37,18],[37,65],[61,76],[85,76],[61,30],[86,20]]
- const route=coords.map(pair=>pair.join(",")).join(" ")
- const next=maps[cleared]
- modal("map",titles[mode]+" · "+Math.min(cleared,maps.length)+" / "+maps.length,
- '<div class="atlas"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="'+route+'" /></svg>'+
- maps.map((m,i)=>{
- const [x,y]=coords[i],rec=p.records[i],locked=i>cleared
- let note=locked?"未解锁":endless?rec.best+" 波":dark?(rec.dark?rec.dark+" 分":"侵袭"):stars(rec.stars)
- return '<button style="left:'+x+'%;top:'+y+'%" data-a="map:'+i+'" '+(locked?'disabled':'')+' class="region '+(i===cleared?'hot':'')+'"><b>'+(i+1)+' '+m.name+'</b><small>'+note+'</small></button>'
- }).join("")+"</div>"+
- '<div class="objective"><span>'+(endless?"每 10 波祝福 · 各地独立纪录":next?"下个目标 · "+next.name+"　"+(dark?"侵袭首胜 +35 战功":next.reward):"全境收复 · "+medal())+'</span>'+
- (endless?"":B(dark?"campaign":"dark",dark?"一周目":p.clear===maps.length?"黑暗侵袭":"通关解锁二周目","",p.clear<maps.length))+"</div>")
+const titles = {
+  campaign: "失落大陆",
+  endless: "无尽守望",
+  dark: "黑暗侵袭",
+  trial: "极限挑战",
+  trip: "遗迹远征",
+};
+const stars = (n) => "★".repeat(n) + "☆".repeat(3 - n);
+const medal = () =>
+  p.dark === maps.length
+    ? "逐暗之王"
+    : p.clear === maps.length
+      ? "黎明领主"
+      : p.victories
+        ? "远征先驱"
+        : "孤城守护者";
+const seed = () => Math.floor(Math.random() * 4294967296);
+function select() {
+  const dark = mode === "dark",
+    cleared = dark ? p.dark : p.clear;
+  const coords = [
+    [13, 72],
+    [13, 26],
+    [37, 18],
+    [37, 65],
+    [61, 76],
+    [85, 76],
+    [61, 30],
+    [86, 20],
+  ];
+  const route = coords.map((pair) => pair.join(",")).join(" ");
+  const next = maps[cleared];
+  modal(
+    "map",
+    titles[mode] + " · " + Math.min(cleared, maps.length) + " / " + maps.length,
+    '<div class="atlas"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="' +
+      route +
+      '" /></svg>' +
+      maps
+        .map((m, i) => {
+          const [x, y] = coords[i],
+            rec = p.records[i],
+            locked = i > cleared;
+          let note = locked
+            ? "未解锁"
+            : endless
+              ? rec.best + " 波"
+              : dark
+                ? rec.dark
+                  ? rec.dark + " 分"
+                  : "侵袭"
+                : stars(rec.stars);
+          return (
+            '<button style="left:' +
+            x +
+            "%;top:" +
+            y +
+            '%" data-a="map:' +
+            i +
+            '" ' +
+            (locked ? "disabled" : "") +
+            ' class="region ' +
+            (i === cleared ? "hot" : "") +
+            '"><b>' +
+            (i + 1) +
+            " " +
+            m.name +
+            "</b><small>" +
+            note +
+            "</small></button>"
+          );
+        })
+        .join("") +
+      "</div>" +
+      '<div class="objective"><span>' +
+      (endless
+        ? "每 10 波祝福 · 各地独立纪录"
+        : next
+          ? "下个目标 · " +
+            next.name +
+            "　" +
+            (dark ? "侵袭首胜 +35 战功" : next.reward)
+          : "全境收复 · " + medal()) +
+      "</span>" +
+      (endless
+        ? ""
+        : B(
+            dark ? "campaign" : "dark",
+            dark
+              ? "一周目"
+              : p.clear === maps.length
+                ? "黑暗侵袭"
+                : "通关解锁二周目",
+            "",
+            p.clear < maps.length,
+          )) +
+      "</div>",
+  );
 }
-function trials(){
- modal("trials","极限挑战 · "+p.trials.filter(Boolean).length+" / "+challenges.length,
- grid(challenges.map(c=>B("trial:"+c.id,'<strong>'+(c.id+1)+" · "+c.name+'</strong><small>'+c.info+'</small><span class="gold">'+c.waves+' 波 · '+(p.trials[c.id]?p.trials[c.id]+" 分":"首胜 +"+c.reward+" 战功")+'</span>',"card")),3))
+function trials() {
+  modal(
+    "trials",
+    "极限挑战 · " + p.trials.filter(Boolean).length + " / " + challenges.length,
+    grid(
+      challenges.map((c) =>
+        B(
+          "trial:" + c.id,
+          "<strong>" +
+            (c.id + 1) +
+            " · " +
+            c.name +
+            "</strong><small>" +
+            c.info +
+            '</small><span class="gold">' +
+            c.waves +
+            " 波 · " +
+            (p.trials[c.id]
+              ? p.trials[c.id] + " 分"
+              : "首胜 +" + c.reward + " 战功") +
+            "</span>",
+          "card",
+        ),
+      ),
+      3,
+    ),
+  );
 }
-function relicLabel(id){
- const r=relics[id]
- return '<span class="rarity q'+r.quality+'">'+quality[r.quality]+' · '+r.name+'</span><small>'+r.info+'</small>'
+function relicLabel(id) {
+  const r = relics[id];
+  return (
+    '<span class="rarity q' +
+    r.quality +
+    '">' +
+    quality[r.quality] +
+    " · " +
+    r.name +
+    "</span><small>" +
+    r.info +
+    "</small>"
+  );
 }
-function vault(offset=0){
- modal("vault","城堡遗物 · 已装备 "+p.gear.length+" / 3",
- '<p>点选遗物装备或卸下，下场生效。远征使用独立背包。通关章节、挑战及远征可收集遗物。</p>'+
- grid(relics.map(r=>B("gear:"+r.id,icon(["crest","swords","meteor","cup"][r.quality])+relicLabel(r.id)+
- '<small>'+(p.gear.includes(r.id)?"已装备":p.vault.includes(r.id)?"可装备":"尚未获得")+'</small>',"card "+(p.gear.includes(r.id)?"active":""),!p.vault.includes(r.id))),3),research)
- layer.querySelector(".dialog-body").scrollTop=offset
+function vault(offset = 0) {
+  modal(
+    "vault",
+    "城堡遗物 · 已装备 " + p.gear.length + " / 3",
+    "<p>点选遗物装备或卸下，下场生效。远征使用独立背包。通关章节、挑战及远征可收集遗物。</p>" +
+      grid(
+        relics.map((r) =>
+          B(
+            "gear:" + r.id,
+            icon(["crest", "swords", "meteor", "cup"][r.quality]) +
+              relicLabel(r.id) +
+              "<small>" +
+              (p.gear.includes(r.id)
+                ? "已装备"
+                : p.vault.includes(r.id)
+                  ? "可装备"
+                  : "尚未获得") +
+              "</small>",
+            "card " + (p.gear.includes(r.id) ? "active" : ""),
+            !p.vault.includes(r.id),
+          ),
+        ),
+        3,
+      ),
+    research,
+  );
+  layer.querySelector(".dialog-body").scrollTop = offset;
 }
-function waypoint(){
- const j=p.journey
- if(!j?.offer)return
- const {event,special,safe}=j.offer
- modal("waypoint","远征 "+j.stage+" / 3 · "+events[event][0],
- '<p>下一站 · '+maps[j.maps[j.stage]].name+"　总分 "+j.score+"　背包 · "+(j.relics.map(i=>relics[i].name).join("、")||"空")+'</p>'+
- grid([B("claim:0",tile(43)+relicLabel(special)+'<small>'+events[event][1]+"</small>","card"),
- B("claim:1",icon("crest")+relicLabel(safe)+"<small>稳妥带走</small>","card"),
- B("claim:2",icon("cup")+"<strong>补给车</strong><small>下场 +125 金</small>","card")])+B("home","保存并返回"),menu)
+function waypoint() {
+  const j = p.journey;
+  if (!j?.offer) return;
+  const { event, special, safe } = j.offer;
+  modal(
+    "waypoint",
+    "远征 " + j.stage + " / 3 · " + events[event][0],
+    "<p>下一站 · " +
+      maps[j.maps[j.stage]].name +
+      "　总分 " +
+      j.score +
+      "　背包 · " +
+      (j.relics.map((i) => relics[i].name).join("、") || "空") +
+      "</p>" +
+      grid([
+        B(
+          "claim:0",
+          tile(43) +
+            relicLabel(special) +
+            "<small>" +
+            events[event][1] +
+            "</small>",
+          "card",
+        ),
+        B(
+          "claim:1",
+          icon("crest") + relicLabel(safe) + "<small>稳妥带走</small>",
+          "card",
+        ),
+        B(
+          "claim:2",
+          icon("cup") + "<strong>补给车</strong><small>下场 +125 金</small>",
+          "card",
+        ),
+      ]) +
+      B("home", "保存并返回"),
+    menu,
+  );
 }
-function prepare(){
- let m=maps[map],record=p.records[map],trial=challenges[challenge]
- let note=mode==="trip"?"三场各 5 波，随机战场与事件。英雄固定，遗物随行。完成后可将最后一件遗物带回城堡。":
- trial?trial.info+" · 守住 "+trial.waves+" 波 · 首胜 +"+trial.reward+" 战功":
- endless?"最佳 "+record.best+" 波 · "+record.score+" 分 · 第十波起获得祝福":
- mode==="dark"?"变异部队 · 限九塔 · 随机天象 · 首领强化 · 最高 "+record.dark+" 分":
- stars(record.stars)+"　最佳 "+Math.max(...record.scores)+" 分　首胜 · "+m.reward
- modal("prep",mode==="trip"?"远征 · 选择领队":trial?trial.name:m.name,
- '<div class="chapter-note">'+note+"</div>"+(mode==="trip"||trial?"":"<p>"+m.story+"</p>")+
- grid(heroes.map((u,i)=>B("hero:"+i,tile(u.sprite)+"<span><strong>"+u.name+"</strong><small>"+
- (S.unlocked(p,i)?u.skill+" · "+(1+Math.min(5,Math.floor(p.xp[i]/15)))+"级":u.unlock)+"</small></span>","card "+(i===h?"active":""),!S.unlocked(p,i))),4)+
- '<p>'+heroes[h].info+'</p><div class="row launch">'+levels.map((l,i)=>B("level:"+i,l+(i>p.difficulty?" · 锁":mode==="campaign"&&record.scores[i]?" ✓ "+record.scores[i]:""),d===i?"active":"",i>p.difficulty)).join("")+hot("enter",mode==="trip"?"出发　›":"进入战场　›")+"</div>",
- mode==="trip"?close:trial?trials:select)
+function prepare() {
+  let m = maps[map],
+    record = p.records[map],
+    trial = challenges[challenge];
+  let note =
+    mode === "trip"
+      ? "三场各 5 波，随机战场与事件。英雄固定，遗物随行。完成后可将最后一件遗物带回城堡。"
+      : trial
+        ? trial.info +
+          " · 守住 " +
+          trial.waves +
+          " 波 · 首胜 +" +
+          trial.reward +
+          " 战功"
+        : endless
+          ? "最佳 " +
+            record.best +
+            " 波 · " +
+            record.score +
+            " 分 · 第十波起获得祝福"
+          : mode === "dark"
+            ? "变异部队 · 限九塔 · 随机天象 · 首领强化 · 最高 " +
+              record.dark +
+              " 分"
+            : stars(record.stars) +
+              "　最佳 " +
+              Math.max(...record.scores) +
+              " 分　首胜 · " +
+              m.reward;
+  modal(
+    "prep",
+    mode === "trip" ? "远征 · 选择领队" : trial ? trial.name : m.name,
+    '<div class="chapter-note">' +
+      note +
+      "</div>" +
+      (mode === "trip" || trial ? "" : "<p>" + m.story + "</p>") +
+      grid(
+        heroes.map((u, i) =>
+          B(
+            "hero:" + i,
+            tile(u.sprite) +
+              "<span><strong>" +
+              u.name +
+              "</strong><small>" +
+              (S.unlocked(p, i)
+                ? u.skill +
+                  " · " +
+                  (1 + Math.min(5, Math.floor(p.xp[i] / 15))) +
+                  "级"
+                : u.unlock) +
+              "</small></span>",
+            "card " + (i === h ? "active" : ""),
+            !S.unlocked(p, i),
+          ),
+        ),
+        4,
+      ) +
+      "<p>" +
+      heroes[h].info +
+      '</p><div class="row launch">' +
+      levels
+        .map((l, i) =>
+          B(
+            "level:" + i,
+            l +
+              (i > p.difficulty
+                ? " · 锁"
+                : mode === "campaign" && record.scores[i]
+                  ? " ✓ " + record.scores[i]
+                  : ""),
+            d === i ? "active" : "",
+            i > p.difficulty,
+          ),
+        )
+        .join("") +
+      hot("enter", mode === "trip" ? "出发　›" : "进入战场　›") +
+      "</div>",
+    mode === "trip" ? close : trial ? trials : select,
+  );
 }
 function research() {
   const offset =
@@ -270,7 +523,9 @@ function research() {
           "learn:" + i,
           icon(["crest", "cup", "swords", "meteor", "book", "tech"][i]) +
             "<strong>" +
-            ["城墙","金库","军械库","魔法研究所","英雄训练营","圣殿"][i]+ " · "+label.split(" · ")[1] +
+            ["城墙", "金库", "军械库", "魔法研究所", "英雄训练营", "圣殿"][i] +
+            " · " +
+            label.split(" · ")[1] +
             "</strong>" +
             '<span class="ranks">' +
             "◆".repeat(lv) +
@@ -284,7 +539,8 @@ function research() {
         );
       }),
     ) +
-      hot("vault",icon("cup")+" 遗物库 · "+p.gear.length+" / 3")+"<p>每项最高三级，下一局生效。圣殿满级可在没有机关的地图启动圣佑。</p>",
+      hot("vault", icon("cup") + " 遗物库 · " + p.gear.length + " / 3") +
+      "<p>每项最高三级，下一局生效。圣殿满级可在没有机关的地图启动圣佑。</p>",
   );
   layer.querySelector(".dialog-body").scrollTop = offset;
 }
@@ -302,11 +558,7 @@ function library(offset = 0) {
       (items
         ? grid(
             items.map((o, i) =>
-              B(
-                "detail:" + i,
-                tile(o.sprite) + o.name,
-                "card",
-              ),
+              B("detail:" + i, tile(o.sprite) + o.name, "card"),
             ),
             4,
           )
@@ -327,18 +579,29 @@ function detail(i) {
         obj.unlock +
         " · 成长 " +
         Math.min(75, p.xp[i]) +
-        " / 75 波，每 15 波普攻 +5%"
+        " / 75 波，每 15 波普攻 +5%" +
+        (talents[i - 4]
+          ? "<br>三级 · " +
+            talents[i - 4][0] +
+            "<br>五级 · " +
+            talents[i - 4][1]
+          : "")
       : book === 1
         ? "基础生命倍率 " + obj.hp + "　移速 " + obj.v + "　破城 " + obj.hit
-        : gold(obj.cost)+"　"+(obj.unlock?"通关第 "+obj.unlock+" 章解锁":"初始解锁")+"<br>"+obj.a+" · "+obj.b;
+        : gold(obj.cost) +
+          "　" +
+          (obj.unlock ? "通关第 " + obj.unlock + " 章解锁" : "初始解锁") +
+          "<br>" +
+          obj.a +
+          " · " +
+          obj.b;
   if (book !== 1)
     desc +=
       "<br>攻击 " + obj.dmg + "　间隔 " + obj.cd + " 秒　射程 " + obj.range;
   modal(
     "detail",
     obj.name,
-    tile(obj.sprite) +
-      `<p>${obj.info}</p><div class="tips">${desc}</div>`,
+    tile(obj.sprite) + `<p>${obj.info}</p><div class="tips">${desc}</div>`,
     () => library(offset),
     "narrow",
   );
@@ -354,7 +617,7 @@ function records() {
     <div>成就<strong>${p.medals.length} / ${S.badges.length}</strong></div>
     </div>
     <div class="medals"><b>${medal()}</b>${p.medals.map((name) => "<span>" + icon("cup") + name + "</span>").join("") || "完成首次防守，点亮成就"}</div>
-    <div class="history">${p.history.map((r) => `<div class="match">${tile(heroes[r.hero].sprite)}<span>${maps[r.map].name} · ${levels[r.d]}<small>${heroes[r.hero].name} · ${r.mode==="trial"?challenges[r.challenge]?.name:titles[r.mode]||"守城"}</small></span><b>${r.endless ? "无尽" : r.won ? "胜利" : "失守"} · ${r.waves} 波</b><strong>${r.points} 分</strong></div>`).join("") || "尚无战斗记录"}</div>`,
+    <div class="history">${p.history.map((r) => `<div class="match">${tile(heroes[r.hero].sprite)}<span>${maps[r.map].name} · ${levels[r.d]}<small>${heroes[r.hero].name} · ${r.mode === "trial" ? challenges[r.challenge]?.name : titles[r.mode] || "守城"}</small></span><b>${r.endless ? "无尽" : r.won ? "胜利" : "失守"} · ${r.waves} 波</b><strong>${r.points} 分</strong></div>`).join("") || "尚无战斗记录"}</div>`,
   );
 }
 function help() {
@@ -376,7 +639,7 @@ function settings() {
     "设置与存档",
     `${["music", "sfx"].map((k, i) => `<label>${i ? "音效" : "音乐"}<input type="range" data-vol="${k}" min="0" max="100" value="${Math.round(p[k] * 100)}"></label>`).join("")}
  ${row(B("mute", p.mute ? "开启声音" : "一键静音") + B("help", "新手教学") + B("offline", "离线安装"))}<hr>
- ${row(B("export", "导出存档")+(S.original()?B("legacy","导出旧版原件"):"") + B("import", "导入存档") + B("erase", "删除存档", "danger"))}
+ ${row(B("export", "导出存档") + (S.original() ? B("legacy", "导出旧版原件") : "") + B("import", "导入存档") + B("erase", "删除存档", "danger"))}
  <p>数据仅保存在此设备，请定期导出备份。<br>More Game Studio · V1.1.0</p>`,
     close,
     "narrow",
@@ -392,12 +655,14 @@ function offline() {
     "narrow",
   );
 }
-function exportSave(legacy=false) {
+function exportSave(legacy = false) {
   let a = document.createElement("a");
   a.href = URL.createObjectURL(
-    new Blob([legacy?S.original():S.encode(p)], { type: "application/json" }),
+    new Blob([legacy ? S.original() : S.encode(p)], {
+      type: "application/json",
+    }),
   );
-  a.download = legacy?"Last-Fortress-legacy.json":"Last-Fortress.json";
+  a.download = legacy ? "Last-Fortress-legacy.json" : "Last-Fortress.json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
@@ -408,7 +673,13 @@ file.onchange = async () => {
     ask(
       "用导入的存档替换当前进度？",
       () => {
-        S.replace(data);p = data;
+        try {
+          S.replace(data);
+        } catch {
+          toast("无法写入存档，请检查存储空间");
+          return;
+        }
+        p = data;
         h = 0;
         d = 1;
         store();
@@ -449,9 +720,11 @@ function updateZoom() {
 function begin(resume = false) {
   acc = 0;
   clearGesture();
-  if (!resume) E.deploy(p,mode,map,h,d,challenge,seed());
+  if (!resume) E.deploy(p, mode, map, h, d, challenge, seed());
   s = p.run;
-  mode=s.mode;challenge=s.challenge;map = s.map;
+  mode = s.mode;
+  challenge = s.challenge;
+  map = s.map;
   h = s.hero;
   d = s.d;
   endless = s.endless;
@@ -474,9 +747,13 @@ function begin(resume = false) {
   } else if (s.phase === "fight") pause();
   store();
 }
-function track(){
- if(s.phase==="fight"&&(s.queue.some(isBoss)||s.enemies.some(e=>isBoss(e.k))))return s.map===7||mode==="dark"?"invasion":"boss"
- return s.map>=3||mode==="trip"?"voyage":"battle"
+function track() {
+  if (
+    s.phase === "fight" &&
+    (s.queue.some(isBoss) || s.enemies.some((e) => isBoss(e.k)))
+  )
+    return s.map === 7 || mode === "dark" ? "invasion" : "boss";
+  return s.map >= 3 || mode === "trip" ? "voyage" : "battle";
 }
 function update() {
   $("#hp").textContent = "♥ " + s.hp + "/" + s.max;
@@ -484,9 +761,9 @@ function update() {
   $("#wave").textContent =
     "第 " +
     (s.wave + (s.phase === "build" ? 1 : 0)) +
-    (s.endless ? "" : "/"+E.limit(s)) +
+    (s.endless ? "" : "/" + E.limit(s)) +
     " 波";
-  let b = s.enemies.find((e)=>isBoss(e.k)),
+  let b = s.enemies.find((e) => isBoss(e.k)),
     boss = $("#boss");
   boss.hidden = !b;
   const intel = $("#intel");
@@ -498,23 +775,40 @@ function update() {
       tile(foes[type].sprite) + " 敌情 · " + q.length + " 只　›";
   }
   if (b) {
-    boss.innerHTML = foes[b.k].name + (b.k>=19?" · "+["Ⅰ","Ⅱ","Ⅲ"][b.stage-1]:"") + "　" + Math.ceil(b.hp) + "<i></i>";
+    boss.innerHTML =
+      foes[b.k].name +
+      (b.k >= 19 ? " · " + ["Ⅰ", "Ⅱ", "Ⅲ"][b.stage - 1] : "") +
+      "　" +
+      Math.ceil(b.hp) +
+      "<i></i>";
     boss.style.setProperty("--hp", (100 * b.hp) / b.max + "%");
   }
-  const device=$("#device"),data=deviceInfo(s),forecast=$("#forecast")
-  device.hidden=!data||s.phase!=="fight"||aim!==null
-  if(!device.hidden){
-   let cd=Math.ceil(s.device-s.time)
-   device.disabled=cd>0||s.gold<data[1]||data[0]==="维修"&&s.beacon>=s.beaconMax
-   device.textContent=data[0]+(cd>0?" "+cd+"秒":data[1]?" · "+data[1]+"金":"")
+  const device = $("#device"),
+    data = deviceInfo(s),
+    forecast = $("#forecast");
+  device.hidden = !data || s.phase !== "fight" || aim !== null;
+  if (!device.hidden) {
+    let cd = Math.ceil(s.device - s.time);
+    device.disabled =
+      cd > 0 ||
+      s.gold < data[1] ||
+      (data[0] === "维修" && s.beacon >= s.beaconMax);
+    device.textContent =
+      data[0] +
+      (cd > 0 ? " " + cd + "秒" : data[1] ? " · " + data[1] + "金" : "");
   }
-  const label=briefing(s)
-  forecast.textContent=label==="晴朗"?"":label.slice(0,28)
-  forecast.hidden=aim!==null||s.phase==="fight"&&!storm(s)||label==="晴朗"
+  const label = briefing(s);
+  forecast.textContent = label === "晴朗" ? "" : label.slice(0, 28);
+  forecast.hidden =
+    aim !== null || (s.phase === "fight" && !storm(s)) || label === "晴朗";
   let go = $("#go");
   go.hidden = s.phase !== "build" && aim === null;
   go.textContent =
-    aim !== null ? "取消瞄准" : s.phase==="build"&&E.roster(s).some(isBoss)?"首领战　▶":"迎战　▶";
+    aim !== null
+      ? "取消瞄准"
+      : s.phase === "build" && E.roster(s).some(isBoss)
+        ? "首领战　▶"
+        : "迎战　▶";
   document.querySelectorAll(".skill").forEach((btn, i) => {
     let cd = Math.ceil(s.cd[i] - s.time);
     btn.disabled = cd > 0 || s.phase !== "fight";
@@ -532,7 +826,7 @@ function pause() {
   modal(
     "pause",
     "已暂停 · " + maps[s.map].name,
-    `<p>${titles[s.mode]} · ${levels[s.d]}　击败 ${s.kills}　共鸣 ${s.combos} 次</p><p>${briefing(s)} · ${s.relics.map(i=>relics[i].name).join("、")||"无遗物"}</p>
+    `<p>${titles[s.mode]} · ${levels[s.d]}　击败 ${s.kills}　共鸣 ${s.combos} 次</p><p>${briefing(s)} · ${s.relics.map((i) => relics[i].name).join("、") || "无遗物"}</p>
  <p>${
    s.p
      .map((n, i) => (n ? perks[i].name + (n > 1 ? " ×" + n : "") : ""))
@@ -552,7 +846,11 @@ function towerPanel(i, k = 0, picked = false) {
   info = k;
   aim = null;
   let t = s.slots[i],
-    name = t ? towers[t.k].name + "　Lv." + t.lv : "选择防御塔",
+    name = t
+      ? towers[t.k].name + "　Lv." + t.lv
+      : E.allowed(s, 9) && innerHeight < 380
+        ? "选塔 · 上滑查看更多"
+        : "选择防御塔",
     html = "";
   function values(o) {
     let v = E.stat(s, o);
@@ -565,18 +863,26 @@ function towerPanel(i, k = 0, picked = false) {
     let [x, y] = maps[s.map].pads[i];
     html =
       grid(
-        towers.filter(o=>E.allowed(s,o.id)).map(o=>{const j=o.id;return B(
-            "info:" + j,
-            tile(o.sprite) + "<strong>" + o.name + "</strong>" + gold(E.cost(s, j)),
-            "card " +
-              (k === j ? "active" : "") +
-              (s.gold < E.cost(s, j) ? " poor" : ""),
-          )},
-        ),
+        towers
+          .filter((o) => E.allowed(s, o.id))
+          .map((o) => {
+            const j = o.id;
+            return B(
+              "info:" + j,
+              tile(o.sprite) +
+                "<strong>" +
+                o.name +
+                "</strong>" +
+                gold(E.cost(s, j)),
+              "card " +
+                (k === j ? "active" : "") +
+                (s.gold < E.cost(s, j) ? " poor" : ""),
+            );
+          }),
         4,
       ) +
       `<div class="spec"><strong>${data.info}</strong><div>${values({ x, y, k, lv: 1, preview: true })}</div>
- ${count >= 2 &&s.challenge!==0 ? "<small>同类塔伤害降至 " + Math.round(100 * Math.max(0.28, 1 - 0.24 * (count - 1))) + "%</small>" : ""}</div>
+ ${count >= 2 && s.challenge !== 0 ? "<small>同类塔伤害降至 " + Math.round(100 * Math.max(0.28, 1 - 0.24 * (count - 1))) + "%</small>" : ""}</div>
  ${hot("build", s.gold < price ? "还差 " + (price - s.gold) + " 金币" : icon("hammer") + " 建造" + data.name + "　" + gold(price), s.gold < price)}`;
   } else {
     let def = towers[t.k],
@@ -591,7 +897,7 @@ function towerPanel(i, k = 0, picked = false) {
         gold(price) +
         "</div>";
       for (let evo of t.lv === 3 ? [1, 2] : [0])
-        html += `<p>${hot("upgrade:" + evo, (evo ? [def.a + " · "+(def.paths?.[0]||"强攻"), def.b + " · "+(def.paths?.[1]||"远射")][evo - 1] : "升级") + "<br><small>" + values({ ...t, lv: t.lv + 1, evo }) + "</small>", s.gold < price)}</p>`;
+        html += `<p>${hot("upgrade:" + evo, (evo ? [def.a + " · " + (def.paths?.[0] || "强攻"), def.b + " · " + (def.paths?.[1] || "远射")][evo - 1] : "升级") + "<br><small>" + values({ ...t, lv: t.lv + 1, evo }) + "</small>", s.gold < price)}</p>`;
     } else html += "<h3>终阶 · " + (t.evo === 1 ? def.a : def.b) + "</h3>";
     let st = E.stat(s, t);
     if (st.diversity < 1)
@@ -612,7 +918,8 @@ function towerPanel(i, k = 0, picked = false) {
   for (let card of panel.querySelectorAll(".card"))
     card.setAttribute("aria-pressed", card.classList.contains("active"));
   positionPanel();
-  if(!t&&k>=8)panel.querySelector(".active")?.scrollIntoView({block:"nearest"});
+  if (!t && k >= 8)
+    panel.querySelector(".active")?.scrollIntoView({ block: "nearest" });
 }
 function positionPanel() {
   if (screen !== "tower") return;
@@ -626,7 +933,9 @@ function positionPanel() {
 function choices() {
   modal(
     "pick",
-    "迷雾馈赠 · 三选一",
+    s.endless && s.wave % 10 === 0
+      ? "十波祝福 · 塔伤 +" + 4 * s.blessing + "% · 三选一"
+      : "迷雾馈赠 · 三选一",
     `<p>第 ${s.wave} 波守住了　·　获得 ${gold(s.earned)}</p>` +
       grid(
         s.choices.map((i) => {
@@ -643,27 +952,81 @@ function choices() {
     null,
   );
 }
-function result(){
- const r=S.settle(p)
- if(!r)return
- s=null
- store()
- hud.hidden=true
- A.scene("")
- A.sound(r.won?"win":"loss")
- const ending=r.won&&["campaign","dark"].includes(r.mode)&&map===maps.length-1
- const title=ending?"黎明重临 · "+medal():r.won?"守城胜利":r.endless?"无尽守望结束":"防线失守"
- const next=r.won&&map<maps.length-1&&["campaign","dark"].includes(r.mode)
- const bonus=r.reward>=0?'<div class="treasure">'+tile(43)+relicLabel(r.reward)+'</div>':""
- const summary=r.endless?"历史最佳 "+r.prev+" 分　"+(r.points>r.prev?"新纪录！":"相差 "+(r.prev-r.points)+" 分"):r.won?stars(r.stars):""
- modal("result",title,
- (ending?'<div class="dawn">'+tile(12)+'<strong>'+(mode==="campaign"?"八境重燃烽火 · 黑暗侵袭已解锁":"侵袭平息 · 逐暗之王")+"</strong></div>":tile(heroes[h].sprite))+
- '<h3>'+maps[map].name+" · "+levels[d]+"　"+summary+'</h3><p>守住 '+r.waves+' 波　·　击败 '+r.kills+'　·　评分 '+r.points+'</p><h3>战功 +'+r.merit+'</h3>'+
- bonus+'<p>'+r.medals.join("　")+'</p>'+row(B("home","返回主城")+(p.journey?hot("event","查看远征事件"):hot("again",next?"下一章":"再次挑战"))),null,"narrow")
+function result() {
+  const r = S.settle(p);
+  if (!r) return;
+  s = null;
+  store();
+  hud.hidden = true;
+  A.scene("");
+  A.sound(r.won ? "win" : "loss");
+  const ending =
+    r.won && ["campaign", "dark"].includes(r.mode) && map === maps.length - 1;
+  const title = ending
+    ? "黎明重临 · " + medal()
+    : r.won
+      ? "守城胜利"
+      : r.endless
+        ? "无尽守望结束"
+        : "防线失守";
+  const next =
+    r.won && map < maps.length - 1 && ["campaign", "dark"].includes(r.mode);
+  const bonus =
+    r.reward >= 0
+      ? '<div class="treasure">' + tile(43) + relicLabel(r.reward) + "</div>"
+      : "";
+  const summary = r.endless
+    ? "历史最佳 " +
+      r.prev +
+      " 分　" +
+      (r.points > r.prev ? "新纪录！" : "相差 " + (r.prev - r.points) + " 分")
+    : r.won
+      ? stars(r.stars)
+      : "";
+  modal(
+    "result",
+    title,
+    (ending
+      ? '<div class="dawn">' +
+        tile(12) +
+        "<strong>" +
+        (mode === "campaign"
+          ? "八境重燃烽火 · 黑暗侵袭已解锁"
+          : "侵袭平息 · 逐暗之王") +
+        "</strong></div>"
+      : tile(heroes[h].sprite)) +
+      "<h3>" +
+      maps[map].name +
+      " · " +
+      levels[d] +
+      "　" +
+      summary +
+      "</h3><p>守住 " +
+      r.waves +
+      " 波　·　击败 " +
+      r.kills +
+      "　·　评分 " +
+      r.points +
+      "</p><h3>战功 +" +
+      r.merit +
+      "</h3>" +
+      bonus +
+      "<p>" +
+      r.medals.join("　") +
+      "</p>" +
+      row(
+        B("home", "返回主城") +
+          (p.journey
+            ? hot("event", "查看远征事件")
+            : hot("again", next ? "下一章" : "再次挑战")),
+      ),
+    null,
+    "narrow",
+  );
 }
-function launch(){
- p.journey=mode==="trip"?expedition(p,h,d,seed()):null
- begin()
+function launch() {
+  p.journey = mode === "trip" ? expedition(p, h, d, seed()) : null;
+  begin();
 }
 function action(key) {
   const [a, v] = key.split(":"),
@@ -676,41 +1039,84 @@ function action(key) {
       menu();
       break;
     case "again":
-      if(mode==="trial"){launch();break}
-      if(["dark","campaign"].includes(mode)&&map<maps.length-1&&p.history[0].won)map++
-      menu();prepare();break
+      if (mode === "trial") {
+        launch();
+        break;
+      }
+      if (
+        ["dark", "campaign"].includes(mode) &&
+        map < maps.length - 1 &&
+        p.history[0].won
+      )
+        map++;
+      menu();
+      prepare();
+      break;
     case "campaign":
     case "dark":
     case "infinite":
-      endless=a==="infinite"
-      mode=endless?"endless":a
-      challenge=-1
-      select()
-      break
-    case "trials":mode="trial";endless=false;trials();break
-    case "trial":challenge=i;map=challenges[i].map;prepare();break
+      endless = a === "infinite";
+      mode = endless ? "endless" : a;
+      challenge = -1;
+      select();
+      break;
+    case "trials":
+      mode = "trial";
+      endless = false;
+      trials();
+      break;
+    case "trial":
+      challenge = i;
+      map = challenges[i].map;
+      prepare();
+      break;
     case "trip":
-      if(p.journey){if(p.run)begin(true);else waypoint();break}
-      challenge=-1;mode="trip";endless=false;prepare();break
-    case "event":waypoint();break
-    case "claim":
-      if(claim(p,i)){
-        mode="trip";challenge=-1;A.sound("relic");begin()
-        toast("远征 · 第 "+(p.journey.stage+1)+" 站　"+maps[map].name)
+      if (p.journey) {
+        if (p.run) begin(true);
+        else waypoint();
+        break;
       }
-      break
-    case "vault":vault();break
-    case "gear":{
-      if(!p.vault.includes(i))break
-      if(p.gear.includes(i))p.gear=p.gear.filter(k=>k!==i)
-      else if(p.gear.length<3){p.gear.push(i);A.sound("relic")}
-      else {toast("已装备三件，请先卸下一件");break}
-      store();vault(layer.querySelector(".dialog-body").scrollTop);break
+      challenge = -1;
+      mode = "trip";
+      endless = false;
+      prepare();
+      break;
+    case "event":
+      waypoint();
+      break;
+    case "claim":
+      if (claim(p, i)) {
+        mode = "trip";
+        challenge = -1;
+        A.sound("relic");
+        begin();
+        toast("远征 · 第 " + (p.journey.stage + 1) + " 站　" + maps[map].name);
+      }
+      break;
+    case "vault":
+      vault();
+      break;
+    case "gear": {
+      if (!p.vault.includes(i)) break;
+      if (p.gear.includes(i)) p.gear = p.gear.filter((k) => k !== i);
+      else if (p.gear.length < 3) {
+        p.gear.push(i);
+        A.sound("relic");
+      } else {
+        toast("已装备三件，请先卸下一件");
+        break;
+      }
+      store();
+      vault(layer.querySelector(".dialog-body").scrollTop);
+      break;
     }
     case "device":
-      if(useDevice(s,V.effect)){A.sound("relic");store();update()}
-      else toast("检查金币、冷却或设施耐久")
-      break
+      if (useDevice(s, V.effect)) {
+        A.sound("relic");
+        store();
+        update();
+      } else toast("检查金币、冷却或设施耐久");
+      break;
     case "map":
       map = i;
       prepare();
@@ -724,7 +1130,9 @@ function action(key) {
       prepare();
       break;
     case "enter":
-      if(p.run||p.journey)ask("新战局会替换当前战斗及远征进度，继续吗？",launch,prepare);else launch();
+      if (p.run || p.journey)
+        ask("新战局会替换当前战斗及远征进度，继续吗？", launch, prepare);
+      else launch();
       break;
     case "continue":
       begin(true);
@@ -792,7 +1200,14 @@ function action(key) {
           ask(
             "删除后无法恢复。确认清空？",
             () => {
-              p = S.fresh();S.replace(p,true);
+              const clean = S.fresh();
+              try {
+                S.replace(clean, true);
+              } catch {
+                toast("无法重置，请检查存储权限");
+                return;
+              }
+              p = clean;
               h = 0;
               d = 1;
               store();
@@ -804,7 +1219,9 @@ function action(key) {
         settings,
       );
       break;
-    case "legacy":exportSave(true);break;
+    case "legacy":
+      exportSave(true);
+      break;
     case "export":
       exportSave();
       break;
@@ -837,20 +1254,27 @@ function action(key) {
       modal(
         "intel",
         "第 " + (s.wave + 1) + " 波 · 敌情",
-        "<p>"+briefing(s)+"</p>"+(deviceInfo(s)?"<p>"+deviceInfo(s)[0]+" · "+deviceInfo(s)[2]+"</p>":"")+Array.from(new Set(q))
-          .map(
-            (k) =>
-              '<div class="report">' +
-              tile(foes[k].sprite) +
-              '<div><b class="gold">' +
-              foes[k].name +
-              " × " +
-              q.filter((x) => x === k).length +
-              "</b><br>" +
-              foes[k].info +
-              "</div></div>",
-          )
-          .join("") + "<p>敌人入场满 12 秒后，每 5 秒获得 1.5 秒抗控。</p>",
+        "<p>" +
+          briefing(s) +
+          "</p>" +
+          (deviceInfo(s)
+            ? "<p>" + deviceInfo(s)[0] + " · " + deviceInfo(s)[2] + "</p>"
+            : "") +
+          Array.from(new Set(q))
+            .map(
+              (k) =>
+                '<div class="report">' +
+                tile(foes[k].sprite) +
+                '<div><b class="gold">' +
+                foes[k].name +
+                " × " +
+                q.filter((x) => x === k).length +
+                "</b><br>" +
+                foes[k].info +
+                "</div></div>",
+            )
+            .join("") +
+          "<p>敌人入场满 12 秒后，每 5 秒获得 1.5 秒抗控。</p>",
         close,
         "narrow",
       );
@@ -917,7 +1341,8 @@ function action(key) {
         aim = null;
         out.hidden = true;
       } else if (E.start(s)) {
-        A.scene(track());if (s.queue.some(isBoss)) {
+        A.scene(track());
+        if (s.queue.some(isBoss)) {
           toast("首领来袭 · " + foes[s.queue.find(isBoss)].name);
         }
         store();
@@ -1006,8 +1431,16 @@ canvas.onpointerup = (e) => {
     update();
     return;
   }
-  const loc=devicePoint(s)
-  if(!screen&&loc&&s.phase==="fight"&&E.near(V.point(e),{x:loc[0],y:loc[1]},39)){action("device");return}
+  const loc = devicePoint(s);
+  if (
+    !screen &&
+    loc &&
+    s.phase === "fight" &&
+    E.near(V.point(e), { x: loc[0], y: loc[1] }, 39)
+  ) {
+    action("device");
+    return;
+  }
   const i = V.hitPad(s, start) ?? V.hitPad(s, e);
   if (i != null && selected !== i) {
     towerPanel(i);

@@ -3,3 +3,7 @@ node_modules/
 *.log
 .DS_Store
 Last-Fortress.html
+
+dist-itch/
+Last-Fortress-*-itch.zip
+shots/

@@ -177,7 +177,7 @@ server.listen(0, "127.0.0.1", async () => {
       await r.update();
     });
     await p.waitForFunction(
-      async () => !!(await navigator.serviceWorker.ready).waiting,
+      () => document.querySelector("#status").textContent.includes("新版本已下载"),
     );
     await p.close();
     await new Promise((r) => setTimeout(r, 800));

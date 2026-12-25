@@ -26,8 +26,30 @@ export const icon = (k) =>
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' +
   paths[k] +
   '"/></svg>';
+// Generated atlas uses slightly different cell sizes. Canvas and CSS share the same crops.
+const xs = [0, 257, 495, 745, 1004, 1254],
+  ys = [0, 246, 487, 714, 954, 1230];
+export function lostBox(n) {
+  const c = (n - 24) % 5,
+    r = Math.floor((n - 24) / 5);
+  return [xs[c] + 2, ys[r] + 2, xs[c + 1] - xs[c] - 4, ys[r + 1] - ys[r] - 4];
+}
 export function tile(n) {
-  if(n>=24)return '<span class="tile lost" style="background-position:'+((n-24)%5)*25+'% '+Math.floor((n-24)/5)*25+'%"></span>'
+  if (n >= 24) {
+    const box = lostBox(n);
+    const [x, y, w, h] = box;
+    return (
+      '<span class="tile lost" style="background-size:' +
+      125400 / w +
+      "% " +
+      125400 / h +
+      "%;background-position:" +
+      (100 * x) / (1254 - w) +
+      "% " +
+      (100 * y) / (1254 - h) +
+      '%"></span>'
+    );
+  }
   return (
     '<span class="tile ' +
     (n > 15 ? "mon" : "") +
