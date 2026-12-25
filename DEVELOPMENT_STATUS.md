@@ -11,6 +11,8 @@
 
 ## V1.1.0 失落大陆
 
+[正式版本](https://github.com/morebyoutside/more-last-fortress/releases/tag/V1.1.0) 发布提交 38100c8，[工作流](https://github.com/morebyoutside/more-last-fortress/actions/runs/51736967712) 成功。原 GitHub Pages 网址可匿名访问，已通过发布后在线和断网回归。package-release.yml 是仅手动运行的打包步骤，核对提交、资源版本后向同名发行页追加附件，不能覆盖现有文件。
+
 原站和仓库不变。回滚基线为 backup/pre-1.1.0，指向 97a1862。资料片分支 expansion/lost-continent。旧标签 V1.0.2 的游戏文件与基线相同。检查点按顺序为 7397700 迁移与模式状态、af41ef5 章节与图集编号、70a643d 规则和数值、b78a784 交互与视听、34ad17d 回归和两种发行目标。
 
 恢复开发时先运行 npm test、node --expose-gc tests/stress.js，再构建 PWA、单文件和嵌入包。按 README 的方式复现旧版升级。上线后运行 node tests/pages.cjs 与 node tests/lost.cjs --live。测试中使用的隔离存档不能作为玩家存档发布。

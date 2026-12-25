@@ -2,7 +2,7 @@
 
 More Game Studio · V1.1.0「失落大陆」 · 简体中文 · 横屏塔防
 
-**[打开游戏](https://morebyoutside.github.io/more-last-fortress/)**　·　[部署记录](https://github.com/morebyoutside/more-last-fortress/actions)
+**[打开游戏](https://morebyoutside.github.io/more-last-fortress/)**　·　[正式版本](https://github.com/morebyoutside/more-last-fortress/releases/tag/V1.1.0)　·　[部署记录](https://github.com/morebyoutside/more-last-fortress/actions)
 
 ![孤城](game/assets/cover.webp)
 

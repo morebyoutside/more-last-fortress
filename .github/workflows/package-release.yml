@@ -1,0 +1,37 @@
+name: Package Last Fortress release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/V1.1.0
+          persist-credentials: false
+      - name: Verify tested release
+        run: test "$(git rev-parse HEAD)" = 38100c8f8f67e27973dcd48b2aeff810f865d3d0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build and verify offline and embedded targets
+        run: |
+          npm test
+          npm run build
+          grep -q 'version="144039a14a93c6a7"' dist/sw.js
+          (cd dist && zip -qr ../Last-Fortress-1.1.0-PWA.zip .)
+          npm run itch
+          node portable.js
+          mv Last-Fortress.html Last-Fortress-1.1.0.html
+          unzip -tq Last-Fortress-1.1.0-PWA.zip
+          unzip -tq Last-Fortress-1.1.0-itch.zip
+          sha256sum Last-Fortress-1.1.0* > SHA256SUMS
+      - name: Attach packages to the existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload V1.1.0 Last-Fortress-1.1.0-PWA.zip Last-Fortress-1.1.0-itch.zip Last-Fortress-1.1.0.html SHA256SUMS
