@@ -1,12 +1,12 @@
 # 孤城：最后防线 · Last Fortress
 
-More Game Studio · V1.0.2 · 简体中文 · 横屏塔防
+More Game Studio · V1.1.0「失落大陆」 · 简体中文 · 横屏塔防
 
-**[打开游戏](https://morebyoutside.github.io/more-last-fortress/)**　·　[部署记录](https://github.com/morebyoutside/more-last-fortress/actions/runs/51603437538)
+**[打开游戏](https://morebyoutside.github.io/more-last-fortress/)**　·　[部署记录](https://github.com/morebyoutside/more-last-fortress/actions)
 
 ![孤城](game/assets/cover.webp)
 
-黑雾吞没大陆，难民正沿着林间古道赶来。你要在三座前线城堡布防，用元素共鸣阻止暗影大军。游戏免费，无广告、无内购、无账号、无追踪。运行时不访问第三方服务。战果、资源与进度保存在本机。
+黑雾吞没大陆，难民正沿着林间古道赶来。你要在八处前线战场布防，用元素共鸣阻止暗影大军。游戏免费，无广告、无内购、无账号、无追踪。运行时不访问第三方服务。战果、资源与进度保存在本机。
 
 ## 开始游戏
 
@@ -17,11 +17,33 @@ More Game Studio · V1.0.2 · 简体中文 · 横屏塔防
 5. 每两波选一次强化，每五波迎战首领。守完 15 波收复当前章节。暂停页可带存档返回，或按已守住波次结算。重新开始会放弃当局收益。结算才发放战功并推进英雄解锁。
 6. 在主菜单右下角进入科技、图鉴或战绩。上下滑动查看内容，用左上角返回上一级或点右上角「×」回主城。无尽模式按已解锁地图开放，最高完整波数与最高分独立记录。
 
+## 失落大陆
+
+在主菜单选择战役、无尽、远征或挑战。地图按数字沿路线推进，亮金色节点为下一站。选中章节可查看首胜奖励、星级和各难度已记录的获胜分数。城堡满耐久三星，至少六成两星，其余胜局一星。第八章通关后，在战役地图下方进入二周目。
+
+| 模式 | 目标 | 进度 |
+| --- | --- | --- |
+| 战役 | 8 章各 15 波，城堡和指定设施均需幸存 | 解锁新地图、英雄、塔、称号和遗物 |
+| 遗迹远征 | 3 张不同地图，每场 5 波。事件中从冒险、稳妥、补给中选一 | 保留英雄和远征背包。每战结算，完成整趟后带回最后一件遗物，未选遗物则奖励银隼羽 |
+| 极限挑战 | 12 关各 5 至 10 波，点选关卡查看特殊限制 | 单独记分与首胜战功，可直接重试 |
+| 无尽守望 | 每五波首领，每十波祝福，天象和敌情变化 | 按地图记录历史最高分和最高完整波数 |
+| 黑暗侵袭 | 变异、精英、首领护盾、九塔上限 | 继承成长，分开推进，终章解锁逐暗之王 |
+
+第四章起查看「敌情」中的天气和机关说明。战斗时可点地图机关或右下按钮。幽暗废墟用寒月塔和净化，沙海用弓炮对付魔抗，风暴海岸要修灯塔，天空之境的青色浮台有射程加成。永夜王城注意多路传送和第三阶段狂暴。短屏可上下滑动塔卡。旧塔和英雄编号不变。
+
+城堡科技里的遗物库可装备三件不同的遗物，下局生效。远征从空背包起步，第二、三场带着选择的遗物。每场重建塔阵。事件页面也能保存并返回。全游戏共用一个进行中的战局或远征，开启其他战局前会确认替换。
+
+## 老玩家升级
+
+更新前可先在设置导出 JSON。新版保留原站点和存储键。首次读取旧档时保留 V1.0.2 原件，并迁移到版本 2。原件可从设置单独导出，旧程序只能使用原格式。原第三章通关后第四章直接开放。旧版没有星级，已通关章节按一星起算。旧版历史只记录最近 30 场，按可核实的胜局补入各难度成绩，无尽总纪录单独保留。
+
+校验失败会尝试备用副本和上一个存档。全部无效时停止自动覆盖，允许导出原始文件、导入有效备份。清空存档包含本地备份，操作前请导出并保留文件。避免多窗口同时改写同一存档。
+
 ## 全屏与更新
 
 点主菜单右上角「全屏」，或在战场上点暂停键旁的四角图标。再次点击可退出。受浏览器限制不能直接全屏时，尤其在 iPhone 上，建议从 Safari 添加到主屏幕后启动。浏览器和主屏幕应用可能不共享存档，请先导出。
 
-已安装旧版本时，先联网打开，等待更新下载完毕，关闭所有游戏窗口后重新打开。核对左下角显示 V1.0.2。不要清除网站数据，以免丢失存档。
+已安装旧版本时，先联网打开，等待更新下载完毕，关闭所有游戏窗口后重新打开。核对左下角显示 V1.1.0。不要清除网站数据，以免丢失存档。
 
 ## 离线安装
 
@@ -39,6 +61,7 @@ npm test
 node --expose-gc tests/stress.js
 npm run build
 node portable.js
+npm run itch
 python3 -m http.server 3000 --directory dist --bind 127.0.0.1
 ```
 
@@ -49,14 +72,27 @@ python3 -m http.server 3000 --directory dist --bind 127.0.0.1
 ```sh
 npm install --no-save --package-lock=false playwright@1.62.1
 npm run browser
-node tests/touch.cjs
-node tests/panels.cjs
+npm run mobile
 node tests/portable.cjs
 ```
 
+## 发行目标与更新测试
+
+- npm run build 输出 dist。GitHub Pages 在仓库子路径托管，使用相对路径和专属 Service Worker。
+- npm run itch 需要系统 zip 命令。生成 dist-itch 和 Last-Fortress-1.1.0-itch.zip。根目录为 index.html，上传时选择 HTML 游戏，允许浏览器直接运行、横屏和全屏。建议嵌入尺寸 960 × 480。此包移除 Manifest 和离线注册，不应覆盖 Pages 构建。上架文案在 [ITCH.md](ITCH.md)。
+- node portable.js 生成桌面单文件。运行对应测试前先构建各目标。
+- 使用 Git 和 Node 复现 V1.0.2 升级，先用以下命令准备旧版静态目录，测试使用隔离的本地端口。
+
+~~~sh
+mkdir -p .legacy-test
+git archive V1.0.2 | tar -x -C .legacy-test
+(cd .legacy-test && node build.js)
+LEGACY_DIR=.legacy-test/dist node tests/upgrade.cjs
+~~~
+
 ## 发布
 
-[公开源码](https://github.com/morebyoutside/more-last-fortress) 和 [V1.0.2 标签](https://github.com/morebyoutside/more-last-fortress/tree/V1.0.2) 已上传。发布进度见 [进度记录](DEVELOPMENT_STATUS.md)。Pages 已启用 GitHub Actions。推送 main 会自动构建和发布。运行 node tests/pages.cjs 可在独立 Chromium 会话中对正式站点进行匿名访问及离线回归。运行 node tests/panels.cjs --live 可在独立浏览器内测试正式站点的横屏安全区、左右返回键、图鉴详情和长战绩列表。工作流运行逻辑测试和压力测试，发布 dist，不上传测试夹具或单文件版。无需域名、Vercel、数据库或付费服务。
+[公开源码](https://github.com/morebyoutside/more-last-fortress) 和 [V1.1.0 标签](https://github.com/morebyoutside/more-last-fortress/tree/V1.1.0) 已上传。发布进度见 [进度记录](DEVELOPMENT_STATUS.md)。Pages 已启用 GitHub Actions。推送 main 会自动构建和发布。运行 node tests/pages.cjs 可在独立 Chromium 会话中对正式站点进行匿名访问及离线回归。运行 node tests/panels.cjs --live 可在独立浏览器内测试正式站点的横屏安全区、左右返回键、图鉴详情和长战绩列表。工作流运行逻辑测试和压力测试，发布 dist，不上传测试夹具或单文件版。无需域名、Vercel、数据库或付费服务。
 
 静态文件全部使用相对 URL，部署时保留目录结构和尾部斜线。游戏运行时不需要 Node 或 Python。项目内图片由图像生成工具为本作生成，音频来自 Sound，已转为本地 MP3。道路、光效、徽记与图标为本项目绘制或从生成的图集中裁切。字体来自操作系统。未引入商业游戏素材或在线资产。生成内容未做第三方权利的独立法律审查。
 

@@ -70,6 +70,13 @@ server.listen(0, "127.0.0.1", async () => {
         [key, encode(profile)],
       );
       await p.reload();
+      // Await texture decoding independently of the touch interaction timeout.
+      await p.waitForSelector("#splash[hidden]", {
+        state: "attached",
+        timeout: 30000,
+      });
+      assert.deepEqual(errors, []);
+      assert.equal((await game()).map, m);
       await act("continue");
       assert.equal((await game()).map, m);
       const b = await rect();
@@ -153,6 +160,11 @@ server.listen(0, "127.0.0.1", async () => {
     await act("back");
     assert.deepEqual(errors, []);
   } catch (e) {
+    if (browser?.contexts()[0]?.pages()[0]) {
+      const page = browser.contexts()[0].pages()[0];
+      console.log((await page.locator("body").innerText()).slice(0, 500));
+      await page.screenshot({ path: "/tmp/touch-fail.png" });
+    }
     console.error(e);
     process.exitCode = 1;
   } finally {

@@ -4,7 +4,7 @@
   "version": "1.1.0",
   "private": true,
   "scripts": {
-    "test": "node tests/logic.js && node tests/migration.js && node tests/expansion.js && node tests/balance.js",
+    "test": "node tests/logic.js && node tests/migration.js && node tests/expansion.js && node tests/relics.js && node tests/balance.js",
     "build": "node build.js",
     "browser": "node tests/browser.cjs",
     "itch": "node itch.js",
